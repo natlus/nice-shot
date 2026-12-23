@@ -1,0 +1,157 @@
+namespace nice_shot
+
+/// String highlighting strategy for A/B testing across real codebases.
+@derive(Eq, Copy, Show)
+pub enum StringStyle {
+    /// Option 1 (default): muted accent (`accent.muted`)
+    AccentMuted
+    /// Option 2 (A/B test): bright neutral (`fg.bright`)
+    FgBright
+}
+
+/// Configurable generation options for `nice-shot`.
+@derive(Eq, Show)
+pub struct ThemeOptions {
+    pub accent: str = DEFAULT_ACCENT_NAME
+    pub string_style: StringStyle = .AccentMuted
+    pub italic_comments: bool = true
+    pub transparent: bool = false
+}
+
+/// A resolved foreground/background/typography style.
+@derive(Eq, Copy, Show)
+pub struct Style {
+    pub fg: Option<Srgb> = .None
+    pub bg: Option<Srgb> = .None
+    pub bold: bool = false
+    pub italic: bool = false
+    pub underline: bool = false
+    pub undercurl: bool = false
+    pub strikethrough: bool = false
+}
+
+pub fn Style.fg(c: Srgb) -> Style {
+    Style { fg: .Some(c) }
+}
+
+pub fn Style.fg_bold(c: Srgb) -> Style {
+    Style { fg: .Some(c), bold: true }
+}
+
+pub fn Style.fg_italic(c: Srgb) -> Style {
+    Style { fg: .Some(c), italic: true }
+}
+
+pub fn Style.fg_bg(fg: Srgb, bg: Srgb) -> Style {
+    Style { fg: .Some(fg), bg: .Some(bg) }
+}
+
+/// Single-source-of-truth semantic token map shared across all tool generators.
+@derive(Eq, Show)
+pub struct SemanticTokens {
+    // Syntax tiers (DESIGN.md)
+    pub comment: Style
+    pub punctuation: Style
+    pub operator: Style
+    pub keyword: Style
+    pub builtin: Style
+    pub namespace_tok: Style
+    pub variable: Style
+    pub property: Style
+    pub parameter: Style
+    pub constant: Style
+    pub number: Style
+    pub boolean: Style
+    pub function: Style
+    pub method: Style
+    pub type_tok: Style
+    pub tag: Style
+    pub string: Style
+    pub escape: Style
+    pub regex: Style
+    pub attribute: Style
+    pub heading: Style
+
+    // UI focus & chrome
+    pub cursor_bg: Srgb
+    pub cursor_fg: Srgb
+    pub active_border: Srgb
+    pub inactive_border: Srgb
+    pub match_fg: Srgb
+    pub match_bg: Srgb
+    pub inc_search_fg: Srgb
+    pub inc_search_bg: Srgb
+    pub line_nr: Srgb
+    pub cursor_line_nr: Srgb
+    pub indent_guide: Srgb
+}
+
+pub fn StringStyle.parse(text: str) -> Option<StringStyle> {
+    let t = text.trim()
+    let b = std.bytes.of_str(t)
+    if (b.len() == 12 && std.bytes.eq_ignore_ascii_case(b, 0, 12, "accent-muted"))
+        || (b.len() == 12 && std.bytes.eq_ignore_ascii_case(b, 0, 12, "accent_muted"))
+        || (b.len() == 6 && std.bytes.eq_ignore_ascii_case(b, 0, 6, "option1"))
+        || (b.len() == 7 && std.bytes.eq_ignore_ascii_case(b, 0, 7, "option1"))
+        || t == "1" {
+        return .Some(.AccentMuted)
+    }
+    if (b.len() == 9 && std.bytes.eq_ignore_ascii_case(b, 0, 9, "fg-bright"))
+        || (b.len() == 9 && std.bytes.eq_ignore_ascii_case(b, 0, 9, "fg_bright"))
+        || (b.len() == 6 && std.bytes.eq_ignore_ascii_case(b, 0, 6, "bright"))
+        || (b.len() == 7 && std.bytes.eq_ignore_ascii_case(b, 0, 7, "option2"))
+        || t == "2" {
+        return .Some(.FgBright)
+    }
+    .None
+}
+
+pub fn StringStyle.as_str(s: StringStyle) -> str {
+    match s {
+        .AccentMuted => "accent-muted"
+        .FgBright => "fg-bright"
+    }
+}
+
+pub fn SemanticTokens.from_palette(p: Palette, opts: ThemeOptions) -> SemanticTokens {
+    let string_color = match opts.string_style {
+        .AccentMuted => p.accent.muted
+        .FgBright => p.fg.bright
+    }
+
+    SemanticTokens {
+        comment:       Style { fg: .Some(p.fg.comment), italic: opts.italic_comments }
+        punctuation:   Style.fg(p.fg.dim)
+        operator:      Style.fg(p.fg.dim)
+        keyword:       Style.fg_bold(p.fg.muted)
+        builtin:       Style.fg(p.fg.muted)
+        namespace_tok: Style.fg(p.fg.muted)
+        variable:      Style.fg(p.fg.base)
+        property:      Style.fg(p.fg.base)
+        parameter:     Style.fg(p.fg.base)
+        constant:      Style.fg(p.fg.bright)
+        number:        Style.fg(p.fg.bright)
+        boolean:       Style.fg(p.fg.bright)
+        function:      Style.fg(p.accent.base)
+        method:        Style.fg(p.accent.base)
+        type_tok:      Style.fg(p.accent.base)
+        tag:           Style.fg(p.accent.base)
+        string:        Style.fg(string_color)
+        escape:        Style.fg(p.accent.base)
+        regex:         Style.fg(p.accent.muted)
+        attribute:     Style.fg(p.fg.muted)
+        heading:       Style.fg_bold(p.fg.bright)
+
+        cursor_bg:       p.accent.base
+        cursor_fg:       p.accent.fg
+        active_border:   p.accent.base
+        inactive_border: p.bg.border
+        match_fg:        p.accent.base
+        match_bg:        p.accent.subtle
+        inc_search_fg:   p.accent.fg
+        inc_search_bg:   p.accent.base
+        line_nr:         p.fg.faint
+        cursor_line_nr:  p.fg.bright
+        indent_guide:    p.bg.border
+    }
+}

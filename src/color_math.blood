@@ -1,0 +1,224 @@
+namespace nice_shot
+
+/// Gamma-encoded 8-bit sRGB color.
+@derive(Eq, Hash, Copy, Show)
+pub struct Srgb {
+    pub r: u8
+    pub g: u8
+    pub b: u8
+}
+
+/// Perceptual OKLCH color (`l` in 0..1, `c` >= 0, `h` in degrees 0..360).
+@derive(Eq, Copy, Show)
+pub struct Oklch {
+    pub l: f64
+    pub c: f64
+    pub h: f64
+}
+
+@derive(Eq, Show)
+pub enum ColorError {
+    InvalidHex(str)
+}
+
+priv const DEG_TO_RAD: f64 = 0.017453292519943295
+priv const RAD_TO_DEG: f64 = 57.29577951308232
+
+pub fn Srgb.new(r: u8, g: u8, b: u8) -> Srgb {
+    Srgb { r, g, b }
+}
+
+/// Parse `#RRGGBB`, `RRGGBB`, `#RGB`, or `RGB` (ASCII whitespace trimmed).
+pub fn Srgb.parse_hex(input: str) -> Srgb fails { ColorError } {
+    let trimmed = input.trim()
+    let with_hash = if trimmed.starts_with("#") { trimmed } else { "#$trimmed" }
+    let bytes = std.bytes.of_str(with_hash)
+    let .Some(packed) = color.parse_hex(bytes) else {
+        fail .InvalidHex(input.clone())
+    }
+    let r = ((packed >> 24) & 0xFFu32).to_u8()
+    let g = ((packed >> 16) & 0xFFu32).to_u8()
+    let b = ((packed >> 8) & 0xFFu32).to_u8()
+    Srgb { r, g, b }
+}
+
+priv fn hex_nibble(n: u8) -> u8 {
+    if n < 10 { '0' + n } else { 'a' + (n - 10) }
+}
+
+/// Format as lowercase `#rrggbb`.
+pub fn Srgb.to_hex(c: Srgb) -> str {
+    let b = std.bytes.Bytes.with_capacity(7)
+    b.push_byte('#')
+    b.push_byte(hex_nibble((c.r >> 4) & 0x0Fu8))
+    b.push_byte(hex_nibble(c.r & 0x0Fu8))
+    b.push_byte(hex_nibble((c.g >> 4) & 0x0Fu8))
+    b.push_byte(hex_nibble(c.g & 0x0Fu8))
+    b.push_byte(hex_nibble((c.b >> 4) & 0x0Fu8))
+    b.push_byte(hex_nibble(c.b & 0x0Fu8))
+    b.to_str() catch { std.Malformed { .. } => "#000000" }
+}
+
+/// Format as `#rrggbb` with alpha hex `#rrggbbaa`.
+pub fn Srgb.to_hex_alpha(c: Srgb, alpha: u8) -> str {
+    let b = std.bytes.Bytes.with_capacity(9)
+    b.push_byte('#')
+    b.push_byte(hex_nibble((c.r >> 4) & 0x0Fu8))
+    b.push_byte(hex_nibble(c.r & 0x0Fu8))
+    b.push_byte(hex_nibble((c.g >> 4) & 0x0Fu8))
+    b.push_byte(hex_nibble(c.g & 0x0Fu8))
+    b.push_byte(hex_nibble((c.b >> 4) & 0x0Fu8))
+    b.push_byte(hex_nibble(c.b & 0x0Fu8))
+    b.push_byte(hex_nibble((alpha >> 4) & 0x0Fu8))
+    b.push_byte(hex_nibble(alpha & 0x0Fu8))
+    b.to_str() catch { std.Malformed { .. } => "#000000ff" }
+}
+
+/// Format as `r, g, b` or `rgba(r, g, b, a)`.
+pub fn Srgb.to_linear(c: Srgb) -> color.Rgb {
+    color.Rgb.from_srgb_u8(c.r, c.g, c.b)
+}
+
+/// Whether all three RGB channels are strictly equal (pure neutral gray).
+pub fn Srgb.is_neutral(c: Srgb) -> bool {
+    c.r == c.g && c.g == c.b
+}
+
+/// WCAG 2.1 relative luminance in `[0.0, 1.0]`.
+pub fn Srgb.relative_luminance(c: Srgb) -> f64 {
+    let lin = c.to_linear()
+    0.2126 * lin.r.to_f64() + 0.7152 * lin.g.to_f64() + 0.0722 * lin.b.to_f64()
+}
+
+/// WCAG 2.1 contrast ratio in `[1.0, 21.0]`.
+pub fn contrast_ratio(a: Srgb, b: Srgb) -> f64 {
+    let la = a.relative_luminance()
+    let lb = b.relative_luminance()
+    let hi = if la >= lb { la } else { lb }
+    let lo = if la >= lb { lb } else { la }
+    (hi + 0.05) / (lo + 0.05)
+}
+
+/// Normalize an angle in degrees into `[0.0, 360.0)`.
+pub fn normalize_hue(deg: f64) -> f64 {
+    let m = std.f64.rem_euclid(deg, 360.0)
+    if m >= 360.0 || m < 0.0 { 0.0 } else { m }
+}
+
+/// Shortest angular distance between two hues in degrees (`0.0..=180.0`).
+pub fn hue_distance(h1: f64, h2: f64) -> f64 {
+    let d = (normalize_hue(h1) - normalize_hue(h2)).abs()
+    if d > 180.0 { 360.0 - d } else { d }
+}
+
+priv fn cubed(x: f64) -> f64 {
+    x * x * x
+}
+
+/// Convert sRGB to OKLCH via Bjorn Ottosson's Oklab transform.
+pub fn Srgb.to_oklch(c: Srgb) -> Oklch {
+    let lin = c.to_linear()
+    let r = lin.r.to_f64()
+    let g = lin.g.to_f64()
+    let b = lin.b.to_f64()
+
+    let l_ = std.f64.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b)
+    let m_ = std.f64.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b)
+    let s_ = std.f64.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b)
+
+    let l = 0.2104542553 * l_ + 0.7936177850 * m_ - 0.0040720468 * s_
+    let a = 1.9779984951 * l_ - 2.4285922050 * m_ + 0.4505937099 * s_
+    let b_ok = 0.0259040371 * l_ + 0.7827717662 * m_ - 0.8086757660 * s_
+
+    let chroma = std.f64.hypot(a, b_ok)
+    let hue = if chroma < 1.0e-7 { 0.0 } else { normalize_hue(std.f64.atan2(b_ok, a) * RAD_TO_DEG) }
+    Oklch { l, c: chroma, h: hue }
+}
+
+priv fn oklab_to_linear_srgb(l: f64, a: f64, b: f64) -> (f64, f64, f64) {
+    let l_ = cubed(l + 0.3963377774 * a + 0.2158037573 * b)
+    let m_ = cubed(l - 0.1055613458 * a - 0.0638541728 * b)
+    let s_ = cubed(l - 0.0894841775 * a - 1.2914855480 * b)
+
+    let r = 4.0767416621 * l_ - 3.3077115913 * m_ + 0.2309699292 * s_
+    let g = -1.2684380046 * l_ + 2.6097574011 * m_ - 0.3413193965 * s_
+    let bl = -0.0041960863 * l_ - 0.7034186147 * m_ + 1.7076147010 * s_
+    (r, g, bl)
+}
+
+priv fn in_srgb_gamut(r: f64, g: f64, b: f64) -> bool {
+    let eps = -1.0e-6
+    let hi = 1.0 + 1.0e-6
+    r >= eps && r <= hi && g >= eps && g <= hi && b >= eps && b <= hi
+}
+
+/// Convert OKLCH into sRGB, preserving lightness and hue by reducing chroma cleanly
+/// into the sRGB gamut when needed (never hard-clipping channels and shifting hue).
+pub fn Oklch.to_srgb_gamut(col: Oklch) -> Srgb {
+    let l = std.f64.clamp(col.l, 0.0, 1.0)
+    let c_target = if col.c < 0.0 { 0.0 } else { col.c }
+    let rad = normalize_hue(col.h) * DEG_TO_RAD
+    let cos_h = std.f64.cos(rad)
+    let sin_h = std.f64.sin(rad)
+
+    let (r0, g0, b0) = oklab_to_linear_srgb(l, c_target * cos_h, c_target * sin_h)
+    if in_srgb_gamut(r0, g0, b0) {
+        return Srgb {
+            r: color.to_srgb_u8_f64(r0)
+            g: color.to_srgb_u8_f64(g0)
+            b: color.to_srgb_u8_f64(b0)
+        }
+    }
+
+    // Binary search for the highest in-gamut chroma at this (L, H).
+    let lo = 0.0
+    let hi = c_target
+    for _ in 0..24 {
+        let mid = 0.5 * (lo + hi)
+        let (rm, gm, bm) = oklab_to_linear_srgb(l, mid * cos_h, mid * sin_h)
+        if in_srgb_gamut(rm, gm, bm) {
+            lo = mid
+        } else {
+            hi = mid
+        }
+    }
+    let (r, g, b) = oklab_to_linear_srgb(l, lo * cos_h, lo * sin_h)
+    Srgb {
+        r: color.to_srgb_u8_f64(r)
+        g: color.to_srgb_u8_f64(g)
+        b: color.to_srgb_u8_f64(b)
+    }
+}
+
+/// Blend `fg` over `bg` in linear sRGB light with `alpha` in `[0.0, 1.0]`.
+pub fn blend_linear(bg: Srgb, fg: Srgb, alpha: f64) -> Srgb {
+    let a = std.f64.clamp(alpha, 0.0, 1.0)
+    let lb = bg.to_linear()
+    let lf = fg.to_linear()
+    let r = lb.r.to_f64() * (1.0 - a) + lf.r.to_f64() * a
+    let g = lb.g.to_f64() * (1.0 - a) + lf.g.to_f64() * a
+    let b = lb.b.to_f64() * (1.0 - a) + lf.b.to_f64() * a
+    Srgb {
+        r: color.to_srgb_u8_f64(r)
+        g: color.to_srgb_u8_f64(g)
+        b: color.to_srgb_u8_f64(b)
+    }
+}
+
+/// Blend `fg` over `bg` directly in gamma-encoded sRGB (matches terminal/compositor alpha blending).
+pub fn blend_srgb(bg: Srgb, fg: Srgb, alpha: f64) -> Srgb {
+    let a = std.f64.clamp(alpha, 0.0, 1.0)
+    let r = std.f64.round(bg.r.to_f64() * (1.0 - a) + fg.r.to_f64() * a)
+    let g = std.f64.round(bg.g.to_f64() * (1.0 - a) + fg.g.to_f64() * a)
+    let b = std.f64.round(bg.b.to_f64() * (1.0 - a) + fg.b.to_f64() * a)
+    Srgb {
+        r: std.f64.clamp(r, 0.0, 255.0).to_u8()
+        g: std.f64.clamp(g, 0.0, 255.0).to_u8()
+        b: std.f64.clamp(b, 0.0, 255.0).to_u8()
+    }
+}
+
+/// Pick whichever of `dark` or `light` has higher WCAG contrast ratio against `bg`.
+pub fn pick_contrast_fg(bg: Srgb, dark: Srgb, light: Srgb) -> Srgb {
+    if contrast_ratio(bg, dark) >= contrast_ratio(bg, light) { dark } else { light }
+}

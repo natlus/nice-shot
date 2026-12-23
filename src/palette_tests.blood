@@ -1,0 +1,160 @@
+namespace nice_shot
+
+test "pure neutral surfaces and text ladder" {
+    let p = Palette.build("vesper")?
+
+    // All surfaces are strictly achromatic
+    assert p.bg.recessed.is_neutral()
+    assert p.bg.base.is_neutral()
+    assert p.bg.surface.is_neutral()
+    assert p.bg.raised.is_neutral()
+    assert p.bg.border.is_neutral()
+    assert p.bg.selection.is_neutral()
+
+    // Exact surface values from DESIGN.md
+    assert p.bg.recessed.to_hex() == "#0b0b0b"
+    assert p.bg.base.to_hex() == "#101010"
+    assert p.bg.surface.to_hex() == "#161616"
+    assert p.bg.raised.to_hex() == "#1e1e1e"
+    assert p.bg.border.to_hex() == "#2a2a2a"
+    assert p.bg.selection.to_hex() == "#333333"
+
+    // Strictly increasing surface luminance
+    assert p.bg.recessed.r < p.bg.base.r
+    assert p.bg.base.r < p.bg.surface.r
+    assert p.bg.surface.r < p.bg.raised.r
+    assert p.bg.raised.r < p.bg.border.r
+    assert p.bg.border.r < p.bg.selection.r
+
+    // All neutral text tiers are strictly achromatic
+    assert p.fg.faint.is_neutral()
+    assert p.fg.comment.is_neutral()
+    assert p.fg.dim.is_neutral()
+    assert p.fg.muted.is_neutral()
+    assert p.fg.base.is_neutral()
+    assert p.fg.bright.is_neutral()
+
+    // Exact neutral text ladder from DESIGN.md
+    assert p.fg.faint.to_hex() == "#525252"
+    assert p.fg.comment.to_hex() == "#707070"
+    assert p.fg.dim.to_hex() == "#808080"
+    assert p.fg.muted.to_hex() == "#9e9e9e"
+    assert p.fg.base.to_hex() == "#d4d4d4"
+    assert p.fg.bright.to_hex() == "#f2f2f2"
+
+    // Strictly increasing text ladder
+    assert p.bg.selection.r < p.fg.faint.r
+    assert p.fg.faint.r < p.fg.comment.r
+    assert p.fg.comment.r < p.fg.dim.r
+    assert p.fg.dim.r < p.fg.muted.r
+    assert p.fg.muted.r < p.fg.base.r
+    assert p.fg.base.r < p.fg.bright.r
+
+    // Lifted transparency-safe legibility thresholds on #101010
+    assert contrast_ratio(p.fg.comment, p.bg.base) >= 3.8
+    assert contrast_ratio(p.fg.dim, p.bg.base) >= 4.8
+    assert contrast_ratio(p.fg.muted, p.bg.base) >= 7.0
+    assert contrast_ratio(p.fg.base, p.bg.base) >= 12.0
+    assert contrast_ratio(p.fg.bright, p.bg.base) >= 16.0
+}
+
+test "default vesper accent derivation and warning collision shift" {
+    let vesper = Palette.build("vesper")?
+    assert vesper.accent.base.to_hex() == "#ffc799"
+    assert vesper.accent.fg.to_hex() == "#101010"
+    assert vesper.sem.warning_shifted
+    assert vesper.sem.warning.to_hex() != "#e0a370"
+    assert hue_distance(vesper.accent.hue, vesper.sem.warning.to_oklch().h) >= 20.0
+
+    // Non-colliding cool accent keeps default amber warning #e0a370
+    let ice = Palette.build("ice")?
+    assert !ice.sem.warning_shifted
+    assert ice.sem.warning.to_hex() == "#e0a370"
+
+    // Monochrome accent stays pure neutral and keeps default amber warning
+    let mono = Palette.build("mono")?
+    assert mono.accent.base.is_neutral()
+    assert mono.accent.bright.is_neutral()
+    assert mono.accent.muted.is_neutral()
+    assert !mono.sem.warning_shifted
+}
+
+test "all presets pass contrast invariants" {
+    for i in 0..ACCENT_PRESETS.len() {
+        let preset = ACCENT_PRESETS[i]
+        let p = Palette.build(preset.name)?
+        assert contrast_ratio(p.accent.base, p.bg.base) >= 8.0
+        assert contrast_ratio(p.accent.base, p.bg.surface) >= 7.0
+        assert contrast_ratio(p.accent.base, p.bg.raised) >= 6.0
+        assert contrast_ratio(p.accent.bright, p.bg.base) >= 11.0
+        assert contrast_ratio(p.accent.muted, p.bg.base) >= 5.5
+        assert contrast_ratio(p.accent.muted, p.bg.surface) >= 4.5
+        assert contrast_ratio(p.accent.fg, p.accent.base) >= 8.0
+        assert contrast_ratio(p.fg.base, p.accent.subtle) >= 9.0
+        assert contrast_ratio(p.sem.error, p.bg.base) >= 5.0
+        assert contrast_ratio(p.sem.warning, p.bg.base) >= 7.0
+        assert contrast_ratio(p.sem.success, p.bg.base) >= 6.0
+        assert contrast_ratio(p.sem.info, p.bg.base) >= 5.5
+    }
+}
+
+test "semantic token mapping defaults and string A/B options" {
+    let p = Palette.build("vesper")?
+    let def_toks = SemanticTokens.from_palette(p, ThemeOptions {})
+    assert def_toks.comment.italic
+    assert def_toks.keyword.bold
+    assert def_toks.function.fg == .Some(p.accent.base)
+    assert def_toks.method.fg == .Some(p.accent.base)
+    assert def_toks.type_tok.fg == .Some(p.accent.base)
+    assert def_toks.tag.fg == .Some(p.accent.base)
+    // Option 1 default: accent.muted
+    assert def_toks.string.fg == .Some(p.accent.muted)
+
+    // Option 2 A/B test: fg.bright
+    let opt2_toks = SemanticTokens.from_palette(p, ThemeOptions { string_style: .FgBright, italic_comments: false })
+    assert opt2_toks.string.fg == .Some(p.fg.bright)
+    assert !opt2_toks.comment.italic
+}
+
+test "hex parsing accepts shorthand, hashless, and rejects invalid" {
+    assert Srgb.parse_hex("#FFC799")?.to_hex() == "#ffc799"
+    assert Srgb.parse_hex("ffc799")?.to_hex() == "#ffc799"
+    assert Srgb.parse_hex("#abc")?.to_hex() == "#aabbcc"
+    let bad = try Srgb.parse_hex("not-a-color")
+    assert bad.is_err()
+}
+
+test "property: arbitrary swapped accents preserve contrast and legibility" (seed: u64, mut tape: std.Tape) {
+    let r = tape.pick(256).to_u8()
+    let g = tape.pick(256).to_u8()
+    let b = tape.pick(256).to_u8()
+    let col = Srgb.new(r, g, b)
+    let p = Palette.from_seed(col.to_hex(), col)
+
+    // Accent contrast invariants on all key surfaces
+    assert contrast_ratio(p.accent.base, p.bg.base) >= 8.0
+    assert contrast_ratio(p.accent.base, p.bg.surface) >= 7.0
+    assert contrast_ratio(p.accent.base, p.bg.raised) >= 6.0
+    assert contrast_ratio(p.accent.bright, p.bg.base) >= 11.0
+    assert contrast_ratio(p.accent.muted, p.bg.base) >= 5.5
+    assert contrast_ratio(p.accent.muted, p.bg.surface) >= 4.5
+    assert contrast_ratio(p.accent.fg, p.accent.base) >= 8.0
+
+    // Accent subtle surface remains dark enough for readable text and accent overlays
+    assert contrast_ratio(p.fg.base, p.accent.subtle) >= 9.0
+    assert contrast_ratio(p.accent.base, p.accent.subtle) >= 6.5
+
+    // Semantic exceptions remain readable and warning never collides with chromatic accent
+    assert contrast_ratio(p.sem.error, p.bg.base) >= 5.0
+    assert contrast_ratio(p.sem.warning, p.bg.base) >= 7.0
+    assert contrast_ratio(p.sem.success, p.bg.base) >= 6.0
+    assert contrast_ratio(p.sem.info, p.bg.base) >= 5.5
+    assert contrast_ratio(p.fg.base, p.sem.error_bg) >= 8.0
+    assert contrast_ratio(p.fg.base, p.sem.warning_bg) >= 8.0
+    assert contrast_ratio(p.fg.base, p.sem.success_bg) >= 8.0
+    assert contrast_ratio(p.fg.base, p.sem.info_bg) >= 8.0
+
+    if p.accent.chroma >= 0.025 {
+        assert hue_distance(p.accent.hue, p.sem.warning.to_oklch().h) >= 20.0
+    }
+}

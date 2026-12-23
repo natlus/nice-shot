@@ -1,0 +1,342 @@
+namespace nice_shot
+
+/// Pure-neutral surface hierarchy anchored on `#101010`.
+@derive(Eq, Copy, Show)
+pub struct Surfaces {
+    pub recessed: Srgb
+    pub base: Srgb
+    pub surface: Srgb
+    pub raised: Srgb
+    pub border: Srgb
+    pub selection: Srgb
+}
+
+/// Pure-neutral luminance text ladder.
+@derive(Eq, Copy, Show)
+pub struct Neutrals {
+    pub faint: Srgb
+    pub comment: Srgb
+    pub dim: Srgb
+    pub muted: Srgb
+    pub base: Srgb
+    pub bright: Srgb
+}
+
+/// Single swappable accent derived mathematically in OKLCH.
+@derive(Eq, Copy, Show)
+pub struct Accent {
+    pub seed: Srgb
+    pub base: Srgb
+    pub bright: Srgb
+    pub muted: Srgb
+    pub subtle: Srgb
+    pub fg: Srgb
+    pub hue: f64
+    pub chroma: f64
+}
+
+/// Muted semantic exceptions plus dark surface tints.
+@derive(Eq, Copy, Show)
+pub struct Semantics {
+    pub error: Srgb
+    pub warning: Srgb
+    pub success: Srgb
+    pub info: Srgb
+    pub error_bg: Srgb
+    pub warning_bg: Srgb
+    pub success_bg: Srgb
+    pub info_bg: Srgb
+    pub diff_add_bg: Srgb
+    pub diff_delete_bg: Srgb
+    pub diff_change_bg: Srgb
+    pub diff_text_bg: Srgb
+    pub warning_shifted: bool
+}
+
+/// Harmonious 16-color ANSI terminal palette.
+@derive(Eq, Copy, Show)
+pub struct AnsiPalette {
+    pub black: Srgb
+    pub red: Srgb
+    pub green: Srgb
+    pub yellow: Srgb
+    pub blue: Srgb
+    pub magenta: Srgb
+    pub cyan: Srgb
+    pub white: Srgb
+    pub bright_black: Srgb
+    pub bright_red: Srgb
+    pub bright_green: Srgb
+    pub bright_yellow: Srgb
+    pub bright_blue: Srgb
+    pub bright_magenta: Srgb
+    pub bright_cyan: Srgb
+    pub bright_white: Srgb
+}
+
+/// Full resolved `nice-shot` color palette.
+@derive(Eq, Show)
+pub struct Palette {
+    pub name: str
+    pub accent_name: str
+    pub bg: Surfaces
+    pub fg: Neutrals
+    pub accent: Accent
+    pub sem: Semantics
+    pub ansi: AnsiPalette
+}
+
+@derive(Eq, Show)
+pub struct AccentPreset {
+    pub name: str
+    pub hex: str
+    pub summary: str
+}
+
+/// Default Vesper-inspired warm peach-orange accent seed.
+pub const DEFAULT_ACCENT_NAME: str = "vesper"
+pub const DEFAULT_ACCENT_HEX: str = "#ffc799"
+
+pub const ACCENT_PRESETS: [AccentPreset; 9] = [
+    AccentPreset { name: "vesper",   hex: "#ffc799", summary: "Warm peach-orange (default, Vesper-inspired)" }
+    AccentPreset { name: "amber",    hex: "#f0c078", summary: "Warm muted gold-amber (Gruber-inspired)" }
+    AccentPreset { name: "sage",     hex: "#93d4a8", summary: "Calm botanical sage green" }
+    AccentPreset { name: "mint",     hex: "#8ad4c8", summary: "Cool seafoam mint-teal" }
+    AccentPreset { name: "ice",      hex: "#8fc4f5", summary: "Crisp pale sky blue" }
+    AccentPreset { name: "lavender", hex: "#c2a8f5", summary: "Soft muted lavender" }
+    AccentPreset { name: "rose",     hex: "#f2a0b8", summary: "Dusty rose pink" }
+    AccentPreset { name: "coral",    hex: "#f09a8e", summary: "Muted terracotta coral" }
+    AccentPreset { name: "mono",     hex: "#c8c8c8", summary: "Pure achromatic silver monochrome" }
+]
+
+pub fn pure_surfaces() -> Surfaces {
+    Surfaces {
+        recessed:  Srgb.new(0x0b, 0x0b, 0x0b)
+        base:      Srgb.new(0x10, 0x10, 0x10)
+        surface:   Srgb.new(0x16, 0x16, 0x16)
+        raised:    Srgb.new(0x1e, 0x1e, 0x1e)
+        border:    Srgb.new(0x2a, 0x2a, 0x2a)
+        selection: Srgb.new(0x33, 0x33, 0x33)
+    }
+}
+
+pub fn pure_neutrals() -> Neutrals {
+    Neutrals {
+        faint:   Srgb.new(0x52, 0x52, 0x52)
+        comment: Srgb.new(0x70, 0x70, 0x70)
+        dim:     Srgb.new(0x80, 0x80, 0x80)
+        muted:   Srgb.new(0x9e, 0x9e, 0x9e)
+        base:    Srgb.new(0xd4, 0xd4, 0xd4)
+        bright:  Srgb.new(0xf2, 0xf2, 0xf2)
+    }
+}
+
+/// Look up a named accent preset (case-insensitive ASCII).
+pub fn find_preset(name: str) -> Option<AccentPreset> {
+    let want = name.trim()
+    let want_bytes = std.bytes.of_str(want)
+    for i in 0..ACCENT_PRESETS.len() {
+        let p = ACCENT_PRESETS[i]
+        if want_bytes.len() == p.name.len() && std.bytes.eq_ignore_ascii_case(want_bytes, 0, want_bytes.len(), p.name) {
+            return .Some(p)
+        }
+    }
+    .None
+}
+
+/// Resolve either a preset name (e.g. `"vesper"`, `"ice"`) or a hex string (`"#FFC799"`).
+pub fn resolve_accent_spec(spec: str) -> (str, Srgb) fails { ColorError } {
+    let trimmed = spec.trim()
+    if trimmed.is_empty() {
+        return (DEFAULT_ACCENT_NAME, Srgb.parse_hex(DEFAULT_ACCENT_HEX)?)
+    }
+    if find_preset(trimmed) is .Some(preset) {
+        return (preset.name, Srgb.parse_hex(preset.hex)?)
+    }
+    let seed = Srgb.parse_hex(trimmed)?
+    (seed.to_hex(), seed)
+}
+
+/// Derive a full OKLCH accent family from any arbitrary sRGB seed color.
+///
+/// Guarantees:
+/// - `accent.base` lands in perceptual lightness `[0.78, 0.89]` and calm chroma `<= 0.145`,
+///   preserving exact hue via in-gamut chroma mapping (seeds already in range pass through).
+/// - `accent.bright` lifts lightness smoothly for hover/high-emphasis states.
+/// - `accent.muted` sits at `L = 0.685` so strings & secondary accents exceed WCAG AA
+///   contrast against `#101010` and `#161616` for every hue.
+/// - `accent.subtle` is a dark surface tint over `#101010` safe under `fg.base`.
+/// - `accent.fg` auto-selects `#101010` or `#f2f2f2` for maximum contrast on `accent.base`.
+pub fn derive_accent(seed: Srgb, bg: Surfaces, fg: Neutrals) -> Accent {
+    let raw = seed.to_oklch()
+    let is_mono = raw.c < 0.008
+
+    let l_base = std.f64.clamp(raw.l, 0.78, 0.89)
+    let c_base = if is_mono { 0.0 } else { std.f64.clamp(raw.c, 0.045, 0.145) }
+    let h = if is_mono { 0.0 } else { raw.h }
+
+    let unchanged_seed = if is_mono {
+        raw.l >= 0.78 && raw.l <= 0.89 && seed.is_neutral()
+    } else {
+        raw.l >= 0.78 && raw.l <= 0.89 && raw.c >= 0.045 && raw.c <= 0.145
+    }
+
+    let base = if unchanged_seed {
+        seed
+    } else {
+        Oklch { l: l_base, c: c_base, h }.to_srgb_gamut()
+    }
+
+    let base_ok = base.to_oklch()
+    let l_b = base_ok.l
+    let c_b = if is_mono { 0.0 } else { base_ok.c }
+    let h_b = if is_mono { 0.0 } else { base_ok.h }
+
+    let bright = Oklch {
+        l: std.f64.clamp(l_b + 0.055, 0.88, 0.945)
+        c: c_b * 0.62
+        h: h_b
+    }.to_srgb_gamut()
+
+    let muted = Oklch {
+        l: 0.685
+        c: c_b * 0.78
+        h: h_b
+    }.to_srgb_gamut()
+
+    let subtle = blend_srgb(bg.base, base, 0.09)
+    let accent_fg = pick_contrast_fg(base, bg.base, fg.bright)
+
+    Accent {
+        seed
+        base
+        bright
+        muted
+        subtle
+        fg: accent_fg
+        hue: h_b
+        chroma: c_b
+    }
+}
+
+priv fn lift_oklch(c: Srgb, dl: f64, c_mul: f64) -> Srgb {
+    let ok = c.to_oklch()
+    Oklch {
+        l: std.f64.clamp(ok.l + dl, 0.0, 0.96)
+        c: ok.c * c_mul
+        h: ok.h
+    }.to_srgb_gamut()
+}
+
+/// Build muted semantic exceptions. Shifts `warning` away from warm amber to muted ochre-gold
+/// if the active accent hue collides with `#E0A370` (`H ≈ 59°`).
+pub fn derive_semantics(bg: Surfaces, accent: Accent) -> Semantics {
+    let error = Srgb.new(0xd9, 0x68, 0x68)
+    let default_warning = Srgb.new(0xe0, 0xa3, 0x70)
+    let success = Srgb.new(0x7f, 0xa3, 0x84)
+    let info = Srgb.new(0x7e, 0x93, 0xb0)
+
+    let warn_hue = default_warning.to_oklch().h
+    let collides = accent.chroma >= 0.025 && hue_distance(accent.hue, warn_hue) < 25.0
+    let warning = if collides {
+        let shifted_h = if accent.hue <= 62.0 { 92.0 } else { 110.0 }
+        Oklch { l: 0.80, c: 0.095, h: shifted_h }.to_srgb_gamut()
+    } else {
+        default_warning
+    }
+
+    Semantics {
+        error
+        warning
+        success
+        info
+        error_bg:       blend_srgb(bg.base, error, 0.14)
+        warning_bg:     blend_srgb(bg.base, warning, 0.13)
+        success_bg:     blend_srgb(bg.base, success, 0.14)
+        info_bg:        blend_srgb(bg.base, info, 0.14)
+        diff_add_bg:    blend_srgb(bg.base, success, 0.14)
+        diff_delete_bg: blend_srgb(bg.base, error, 0.14)
+        diff_change_bg: blend_srgb(bg.base, info, 0.13)
+        diff_text_bg:   blend_srgb(bg.base, info, 0.24)
+        warning_shifted: collides
+    }
+}
+
+pub fn derive_ansi(bg: Surfaces, fg: Neutrals, sem: Semantics) -> AnsiPalette {
+    let magenta = Srgb.new(0xb0, 0x8e, 0xb0)
+    let cyan = Srgb.new(0x7a, 0xa3, 0xa3)
+    AnsiPalette {
+        black:          bg.surface
+        red:            sem.error
+        green:          sem.success
+        yellow:         sem.warning
+        blue:           sem.info
+        magenta
+        cyan
+        white:          fg.base
+        bright_black:   fg.faint
+        bright_red:     lift_oklch(sem.error, 0.08, 0.96)
+        bright_green:   lift_oklch(sem.success, 0.08, 0.96)
+        bright_yellow:  lift_oklch(sem.warning, 0.07, 0.95)
+        bright_blue:    lift_oklch(sem.info, 0.08, 0.96)
+        bright_magenta: lift_oklch(magenta, 0.08, 0.96)
+        bright_cyan:    lift_oklch(cyan, 0.08, 0.96)
+        bright_white:   fg.bright
+    }
+}
+
+/// Build the full `nice-shot` palette from an accent preset name or hex color.
+pub fn Palette.build(accent_spec: str) -> Palette fails { ColorError } {
+    let (accent_name, seed) = resolve_accent_spec(accent_spec)?
+    Palette.from_seed(accent_name, seed)
+}
+
+/// Build the full `nice-shot` palette directly from a seed `Srgb`.
+pub fn Palette.from_seed(accent_name: str, seed: Srgb) -> Palette {
+    let bg = pure_surfaces()
+    let fg = pure_neutrals()
+    let accent = derive_accent(seed, bg, fg)
+    let sem = derive_semantics(bg, accent)
+    let ansi = derive_ansi(bg, fg, sem)
+    Palette {
+        name: "nice-shot"
+        accent_name: accent_name.clone()
+        bg
+        fg
+        accent
+        sem
+        ansi
+    }
+}
+
+/// Generate a 12-step perceptual OKLCH tonal scale (used by OpenCode dark palettes:
+/// step 1 darkest surface -> step 12 brightest highlight).
+pub fn oklch_dark_scale(seed: Srgb, is_neutral: bool) -> [Srgb; 12] {
+    let ok = seed.to_oklch()
+    let h = if is_neutral { 0.0 } else { ok.h }
+    let c_peak = if is_neutral { 0.0 } else { std.f64.clamp(ok.c, 0.03, 0.145) }
+
+    // 12 lightness stops tuned for `#101010` dark UI (1=recessed .. 12=bright)
+    let ls: [f64; 12] = [
+        0.145, 0.172, 0.212, 0.252, 0.295, 0.345,
+        0.415, 0.505, 0.685, 0.785, 0.865, 0.945,
+    ]
+    let cs: [f64; 12] = [
+        0.18, 0.24, 0.34, 0.44, 0.52, 0.60,
+        0.72, 0.82, 1.00, 0.96, 0.86, 0.52,
+    ]
+
+    let s0 = Oklch { l: ls[0], c: c_peak * cs[0], h }.to_srgb_gamut()
+    let s1 = Oklch { l: ls[1], c: c_peak * cs[1], h }.to_srgb_gamut()
+    let s2 = Oklch { l: ls[2], c: c_peak * cs[2], h }.to_srgb_gamut()
+    let s3 = Oklch { l: ls[3], c: c_peak * cs[3], h }.to_srgb_gamut()
+    let s4 = Oklch { l: ls[4], c: c_peak * cs[4], h }.to_srgb_gamut()
+    let s5 = Oklch { l: ls[5], c: c_peak * cs[5], h }.to_srgb_gamut()
+    let s6 = Oklch { l: ls[6], c: c_peak * cs[6], h }.to_srgb_gamut()
+    let s7 = Oklch { l: ls[7], c: c_peak * cs[7], h }.to_srgb_gamut()
+    let s8 = Oklch { l: ls[8], c: c_peak * cs[8], h }.to_srgb_gamut()
+    let s9 = Oklch { l: ls[9], c: c_peak * cs[9], h }.to_srgb_gamut()
+    let s10 = Oklch { l: ls[10], c: c_peak * cs[10], h }.to_srgb_gamut()
+    let s11 = Oklch { l: ls[11], c: c_peak * cs[11], h }.to_srgb_gamut()
+    [s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11]
+}

@@ -1,0 +1,32 @@
+namespace nice_shot
+
+/// Generate Rex (and Ghostty-compatible) terminal theme (`extras/rex/nice-shot`).
+pub fn generate_rex(p: Palette) -> GeneratedFile {
+    let b = ""
+    push_line(mut b, "palette = 0=${p.ansi.black.to_hex()}")
+    push_line(mut b, "palette = 1=${p.ansi.red.to_hex()}")
+    push_line(mut b, "palette = 2=${p.ansi.green.to_hex()}")
+    push_line(mut b, "palette = 3=${p.ansi.yellow.to_hex()}")
+    push_line(mut b, "palette = 4=${p.ansi.blue.to_hex()}")
+    push_line(mut b, "palette = 5=${p.ansi.magenta.to_hex()}")
+    push_line(mut b, "palette = 6=${p.ansi.cyan.to_hex()}")
+    push_line(mut b, "palette = 7=${p.ansi.white.to_hex()}")
+    push_line(mut b, "palette = 8=${p.ansi.bright_black.to_hex()}")
+    push_line(mut b, "palette = 9=${p.ansi.bright_red.to_hex()}")
+    push_line(mut b, "palette = 10=${p.ansi.bright_green.to_hex()}")
+    push_line(mut b, "palette = 11=${p.ansi.bright_yellow.to_hex()}")
+    push_line(mut b, "palette = 12=${p.ansi.bright_blue.to_hex()}")
+    push_line(mut b, "palette = 13=${p.ansi.bright_magenta.to_hex()}")
+    push_line(mut b, "palette = 14=${p.ansi.bright_cyan.to_hex()}")
+    push_line(mut b, "palette = 15=${p.ansi.bright_white.to_hex()}")
+    push_line(mut b, "background = ${p.bg.base.to_hex()}")
+    push_line(mut b, "foreground = ${p.fg.base.to_hex()}")
+    push_line(mut b, "cursor-color = ${p.accent.base.to_hex()}")
+    push_line(mut b, "selection-background = ${p.bg.selection.to_hex()}")
+    push_line(mut b, "selection-foreground = ${p.fg.bright.to_hex()}")
+
+    GeneratedFile {
+        path: "extras/rex/nice-shot"
+        content: move b
+    }
+}
