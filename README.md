@@ -4,7 +4,7 @@
 
 # nice-shot
 
-> Syntax right on target.
+> one shot of color
 
 A monochromatic, high-legibility minimalist dark theme on `#101010` with a single swappable accent color derived in OKLCH. Written in [Blood](https://blood-lang.org/) so one palette generates themes for all supported adapters.
 
