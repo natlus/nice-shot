@@ -4,12 +4,12 @@ namespace nice_shot
 @derive(cli.Command)
 @cli.Command(name: "nice-shot", version: "0.1.0")
 pub enum Cli {
-    /// Generate theme files for Neovim, OpenCode, Rex, Hunk, Lazygit, Atuin, and Bat.
+    /// Generate theme files (see `nice-shot targets` for supported tools).
     Generate {
         /// Accent preset name (vesper, amber, sage, mint, ice, lavender, rose, coral, mono) or hex (#RRGGBB).
         @cli.Command(short: "a", long: "accent", default: "vesper")
         accent: str
-        /// Target to generate (all, nvim, opencode, rex, hunk, lazygit, atuin, bat).
+        /// Target id or alias from `nice-shot targets`, or `all`.
         @cli.Command(short: "t", long: "target", default: "all")
         target: str
         /// String color strategy: accent-muted (Option 1, default) or fg-bright (Option 2, A/B test).
@@ -31,6 +31,23 @@ pub enum Cli {
         @cli.Command(short: "a", long: "accent", default: "vesper")
         accent: str
     }
+    /// Print the resolved theme as versioned JSON, for adapters written in any language.
+    Export {
+        /// Accent preset name or hex color (#RRGGBB).
+        @cli.Command(short: "a", long: "accent", default: "vesper")
+        accent: str
+        /// String color strategy: accent-muted or fg-bright.
+        @cli.Command(short: "s", long: "strings", default: "accent-muted")
+        strings: str
+        /// Disable italic styling on comments.
+        @cli.Command(long: "no-italics")
+        no_italics: bool
+        /// Mark the theme as using a transparent canvas.
+        @cli.Command(long: "transparent")
+        transparent: bool
+    }
+    /// List registered targets with their tier, format, and output paths.
+    Targets
     /// List built-in accent presets.
     Presets
 }
@@ -78,7 +95,51 @@ priv fn format_inspect_report(p: Palette) -> str {
     move b
 }
 
-priv fn run_cmd(cmd: Cli) -> u8 needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError } {
+priv fn pad_right(text: str, width: u64) -> str {
+    let b = text.clone()
+    while b.len() < width { b.push(" ") }
+    move b
+}
+
+/// Output paths come from emitting the default theme, so they cannot drift from the adapters.
+priv fn format_targets_report() -> str fails { ColorError } {
+    let theme = Theme.build(ThemeOptions {})?
+    let b = ""
+    push_line(mut b, "Targets (use with `nice-shot generate --target <id>`):")
+    for a in ADAPTERS {
+        let info = a.info()
+        push_line(mut b, "")
+        let aliases = if info.aliases.is_empty() { "" } else { "  (alias: ${std.text.join(info.aliases, ", ")})" }
+        push_line(mut b, "  ${pad_right(info.id, 10)}tier ${info.tier}  ${pad_right(info.format.as_str(), 6)}${info.name}: ${info.description}$aliases")
+        for f in a.emit(theme) {
+            push_line(mut b, "            ${f.path}")
+        }
+    }
+    move b
+}
+
+/// Resolve the shared theme flags, reporting an invalid value on stderr.
+priv fn theme_from_flags(accent: str, strings: str, no_italics: bool, transparent: bool) -> Option<Theme> needs { std.sys.Stdio } {
+    let .Some(string_style) = StringStyle.parse(strings) else {
+        std.sys.Stdio.eprintln("error: unknown string style '$strings' (expected: accent-muted | fg-bright)")
+        return .None
+    }
+    let options = ThemeOptions {
+        accent: accent.clone()
+        string_style
+        italic_comments: !no_italics
+        transparent
+    }
+    let theme = Theme.build(options) catch {
+        ColorError.InvalidHex(raw) => {
+            std.sys.Stdio.eprintln("error: invalid accent color '$raw' (expected preset name or #RRGGBB)")
+            return .None
+        }
+    }
+    .Some(move theme)
+}
+
+priv fn run_cmd(cmd: Cli) -> u8 needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, ColorError, std.json.Bad } {
     match cmd {
         .Presets => {
             let b = ""
@@ -100,31 +161,25 @@ priv fn run_cmd(cmd: Cli) -> u8 needs { std.sys.Fs, std.sys.Stdio } fails { std.
             std.sys.Stdio.write_out(format_inspect_report(p))?
             0u8
         }
+        .Targets => {
+            std.sys.Stdio.write_out(format_targets_report()?)?
+            0u8
+        }
+        .Export { accent, strings, no_italics, transparent } => {
+            let .Some(theme) = theme_from_flags(accent, strings, no_italics, transparent) else { return 2u8 }
+            std.sys.Stdio.write_out(ThemeExport.from_theme(theme).to_json_text()?)?
+            0u8
+        }
         .Generate { accent, target, strings, no_italics, transparent, out } => {
-            let p = Palette.build(accent) catch {
-                ColorError.InvalidHex(raw) => {
-                    std.sys.Stdio.eprintln("error: invalid accent color '$raw' (expected preset name or #RRGGBB)")
-                    return 2u8
-                }
-            }
-            let .Some(tgt) = Target.parse(target) else {
-                std.sys.Stdio.eprintln("error: unknown target '$target' (expected: all, nvim, opencode, rex, hunk, lazygit, atuin, bat)")
+            let .Some(theme) = theme_from_flags(accent, strings, no_italics, transparent) else { return 2u8 }
+            let .Some(adapters) = resolve_target(target) else {
+                let ids = std.text.join([a.info().id.clone() for a in ADAPTERS], ", ")
+                std.sys.Stdio.eprintln("error: unknown target '$target' (expected: all, $ids)")
                 return 2u8
             }
-            let .Some(str_style) = StringStyle.parse(strings) else {
-                std.sys.Stdio.eprintln("error: unknown string style '$strings' (expected: accent-muted | fg-bright)")
-                return 2u8
-            }
-            let opts = ThemeOptions {
-                accent: p.accent_name.clone()
-                string_style: str_style
-                italic_comments: !no_italics
-                transparent
-            }
-            let files = generate_target(tgt, p, opts)
-            let written = write_generated_files(out, files)?
+            let written = write_generated_files(out, generate_files(adapters, theme))?
             let b = ""
-            push_line(mut b, "Generated ${written.len()} file(s) [accent=${p.accent_name} (${p.accent.base.to_hex()}), strings=${opts.string_style.as_str()}, italics=${!no_italics}]:")
+            push_line(mut b, "Generated ${written.len()} file(s) [accent=${theme.palette.accent_name} (${theme.palette.accent.base.to_hex()}), strings=${theme.options.string_style.as_str()}, italics=${!no_italics}]:")
             for i in 0..written.len() {
                 push_line(mut b, "  ${written[i]}")
             }
@@ -134,7 +189,7 @@ priv fn run_cmd(cmd: Cli) -> u8 needs { std.sys.Fs, std.sys.Stdio } fails { std.
     }
 }
 
-pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError } {
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, ColorError, std.json.Bad } {
     cli.run_as<Cli>("nice-shot", "0.1.0") { cmd =>
         run_cmd(cmd)?
     }

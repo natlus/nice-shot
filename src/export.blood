@@ -1,0 +1,48 @@
+namespace nice_shot
+
+/// Version of the `nice-shot export` payload. Bump it when a field is renamed, removed, or
+/// changes meaning; adding fields is compatible.
+pub const EXPORT_SCHEMA_VERSION: u32 = 1
+
+/// Resolved theme payload for adapters written outside Blood. Colors are `#rrggbb` strings.
+@derive(Eq, Show, std.Json)
+pub struct ThemeExport {
+    pub schema_version: u32
+    pub name: str
+    pub options: ThemeOptions
+    pub surfaces: Surfaces
+    pub neutrals: Neutrals
+    pub accent: Accent
+    pub semantics: Semantics
+    pub ansi: AnsiPalette
+    pub tokens: SemanticTokens
+    pub scales: ToneScales
+    pub string_color: Srgb
+    pub diff_add_content_bg: Srgb
+    pub diff_delete_content_bg: Srgb
+}
+
+pub fn ThemeExport.from_theme(theme: Theme) -> ThemeExport {
+    ThemeExport {
+        schema_version: EXPORT_SCHEMA_VERSION
+        name: theme.palette.name.clone()
+        options: theme.options.clone()
+        surfaces: theme.palette.bg
+        neutrals: theme.palette.fg
+        accent: theme.palette.accent
+        semantics: theme.palette.sem
+        ansi: theme.palette.ansi
+        tokens: theme.tokens.clone()
+        scales: theme.scales.clone()
+        string_color: theme.string_color
+        diff_add_content_bg: theme.diff_add_content_bg
+        diff_delete_content_bg: theme.diff_delete_content_bg
+    }
+}
+
+/// Encode the export payload as indented JSON with a trailing newline.
+pub fn ThemeExport.to_json_text(payload: ThemeExport) -> str fails { std.json.Bad } {
+    let text = std.json.format_pretty(std.json.encode(payload))?
+    text.push("\n")
+    move text
+}

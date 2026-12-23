@@ -1,0 +1,78 @@
+namespace nice_shot
+
+/// Every built-in adapter. To add one: implement `ThemeAdapter` in its own file, then add a
+/// variant here, an `ADAPTERS` entry, and one arm in each `match` below.
+@derive(Eq, Copy, Show)
+pub enum Adapter {
+    Nvim
+    Opencode
+    Rex
+    Hunk
+    Lazygit
+    Atuin
+    Bat
+}
+
+/// Registered adapters in listing and generation order.
+pub const ADAPTERS: [Adapter; 7] = [.Nvim, .Opencode, .Rex, .Hunk, .Lazygit, .Atuin, .Bat]
+
+pub fn Adapter.info(a: Adapter) -> AdapterInfo {
+    match a {
+        .Nvim => NvimAdapter.info()
+        .Opencode => OpencodeAdapter.info()
+        .Rex => RexAdapter.info()
+        .Hunk => HunkAdapter.info()
+        .Lazygit => LazygitAdapter.info()
+        .Atuin => AtuinAdapter.info()
+        .Bat => BatAdapter.info()
+    }
+}
+
+pub fn Adapter.emit(a: Adapter, theme: Theme) -> Vec<GeneratedFile> {
+    match a {
+        .Nvim => NvimAdapter.emit(theme)
+        .Opencode => OpencodeAdapter.emit(theme)
+        .Rex => RexAdapter.emit(theme)
+        .Hunk => HunkAdapter.emit(theme)
+        .Lazygit => LazygitAdapter.emit(theme)
+        .Atuin => AtuinAdapter.emit(theme)
+        .Bat => BatAdapter.emit(theme)
+    }
+}
+
+priv fn eq_ignore_case(a: str, b: str) -> bool {
+    let bytes = std.bytes.of_str(a)
+    bytes.len() == b.len() && std.bytes.eq_ignore_ascii_case(bytes, 0, bytes.len(), b)
+}
+
+/// Resolve a `--target` value: `all`, or an adapter id or alias (case-insensitive ASCII).
+pub fn resolve_target(text: str) -> Option<Vec<Adapter>> {
+    let want = text.trim()
+    if eq_ignore_case(want, "all") {
+        return .Some([a for a in ADAPTERS])
+    }
+    for a in ADAPTERS {
+        let info = a.info()
+        if eq_ignore_case(want, info.id) {
+            return .Some([a])
+        }
+        for alias in info.aliases {
+            if eq_ignore_case(want, alias) {
+                return .Some([a])
+            }
+        }
+    }
+    .None
+}
+
+/// Generate the files for `adapters` in memory (pure, no I/O).
+pub fn generate_files(adapters: [Adapter], theme: Theme) -> Vec<GeneratedFile> {
+    let out: Vec<GeneratedFile> = []
+    for a in adapters {
+        let files = a.emit(theme)
+        for f in move files {
+            out.push(move f)
+        }
+    }
+    move out
+}

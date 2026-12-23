@@ -1,41 +1,33 @@
 namespace nice_shot
 
-/// A single generated file relative to the output root.
-@derive(Eq, Show)
-pub struct GeneratedFile {
-    pub path: str
-    pub content: str
-}
-
-priv fn push_line(mut s: str, line: str) {
-    s.push(line)
-    s.push("\n")
-}
-
 priv fn lua_bool(v: bool) -> str {
     if v { "true" } else { "false" }
 }
 
-/// Generate all Neovim colorscheme files (`colors/nice-shot.lua` + `lua/nice-shot/*.lua`).
-pub fn generate_nvim(p: Palette, opts: ThemeOptions) -> Vec<GeneratedFile> {
-    let files: Vec<GeneratedFile> = []
-    files.push(GeneratedFile {
-        path: "colors/nice-shot.lua"
-        content: nvim_colors_entry()
-    })
-    files.push(GeneratedFile {
-        path: "lua/nice-shot/palette.lua"
-        content: nvim_palette_lua(p, opts)
-    })
-    files.push(GeneratedFile {
-        path: "lua/nice-shot/groups.lua"
-        content: nvim_groups_lua()
-    })
-    files.push(GeneratedFile {
-        path: "lua/nice-shot/init.lua"
-        content: nvim_init_lua(opts)
-    })
-    move files
+/// Neovim colorscheme (`colors/nice-shot.lua` + `lua/nice-shot/*.lua`).
+@derive(Copy)
+pub struct NvimAdapter {}
+
+impl ThemeAdapter for NvimAdapter {
+    fn info() -> AdapterInfo {
+        AdapterInfo {
+            id: "nvim"
+            name: "Neovim"
+            aliases: ["neovim"]
+            description: "Colorscheme with Treesitter, LSP semantic token, and plugin highlights"
+            tier: 1
+            format: .Lua
+        }
+    }
+
+    fn emit(theme: Theme) -> Vec<GeneratedFile> {
+        [
+            GeneratedFile { path: "colors/nice-shot.lua", content: nvim_colors_entry() },
+            GeneratedFile { path: "lua/nice-shot/palette.lua", content: nvim_palette_lua(theme.palette, theme.options) },
+            GeneratedFile { path: "lua/nice-shot/groups.lua", content: nvim_groups_lua() },
+            GeneratedFile { path: "lua/nice-shot/init.lua", content: nvim_init_lua(theme.options) },
+        ]
+    }
 }
 
 priv fn nvim_colors_entry() -> str {

@@ -1,7 +1,7 @@
 namespace nice_shot
 
 /// Pure-neutral surface hierarchy anchored on `#101010`.
-@derive(Eq, Copy, Show)
+@derive(Eq, Copy, Show, std.Json)
 pub struct Surfaces {
     pub recessed: Srgb
     pub base: Srgb
@@ -12,7 +12,7 @@ pub struct Surfaces {
 }
 
 /// Pure-neutral luminance text ladder.
-@derive(Eq, Copy, Show)
+@derive(Eq, Copy, Show, std.Json)
 pub struct Neutrals {
     pub faint: Srgb
     pub comment: Srgb
@@ -23,7 +23,7 @@ pub struct Neutrals {
 }
 
 /// Single swappable accent derived mathematically in OKLCH.
-@derive(Eq, Copy, Show)
+@derive(Eq, Copy, Show, std.Json)
 pub struct Accent {
     pub seed: Srgb
     pub base: Srgb
@@ -36,7 +36,7 @@ pub struct Accent {
 }
 
 /// Muted semantic exceptions plus dark surface tints.
-@derive(Eq, Copy, Show)
+@derive(Eq, Copy, Show, std.Json)
 pub struct Semantics {
     pub error: Srgb
     pub warning: Srgb
@@ -54,7 +54,7 @@ pub struct Semantics {
 }
 
 /// Harmonious 16-color ANSI terminal palette.
-@derive(Eq, Copy, Show)
+@derive(Eq, Copy, Show, std.Json)
 pub struct AnsiPalette {
     pub black: Srgb
     pub red: Srgb

@@ -1,0 +1,137 @@
+namespace nice_shot
+
+/// A 100-900 tonal scale (100 brightest, 400 the anchor color, 900 darkest surface tint).
+@derive(Eq, Copy, Show, std.Json)
+pub struct ToneScale9 {
+    @std.Json(rename: "100")
+    pub s100: Srgb
+    @std.Json(rename: "200")
+    pub s200: Srgb
+    @std.Json(rename: "300")
+    pub s300: Srgb
+    @std.Json(rename: "400")
+    pub s400: Srgb
+    @std.Json(rename: "500")
+    pub s500: Srgb
+    @std.Json(rename: "600")
+    pub s600: Srgb
+    @std.Json(rename: "700")
+    pub s700: Srgb
+    @std.Json(rename: "800")
+    pub s800: Srgb
+    @std.Json(rename: "900")
+    pub s900: Srgb
+}
+
+/// Tonal scales for every hue family in the theme.
+@derive(Eq, Show, std.Json)
+pub struct ToneScales {
+    pub gray: ToneScale9
+    pub brand: ToneScale9
+    pub blue: ToneScale9
+    pub green: ToneScale9
+    pub amber: ToneScale9
+    pub red: ToneScale9
+}
+
+/// Fully resolved theme: the only input an adapter receives.
+@derive(Eq, Show)
+pub struct Theme {
+    pub options: ThemeOptions
+    pub palette: Palette
+    pub tokens: SemanticTokens
+    pub scales: ToneScales
+    /// String color with `options.string_style` already applied.
+    pub string_color: Srgb
+    /// Stronger diff tints for changed words inside an added or removed line.
+    pub diff_add_content_bg: Srgb
+    pub diff_delete_content_bg: Srgb
+}
+
+/// Resolve every color from `options`. `options.accent` may be a preset name or a hex color,
+/// and is normalized to the resolved accent name in the result.
+pub fn Theme.build(options: ThemeOptions) -> Theme fails { ColorError } {
+    let palette = Palette.build(options.accent)?
+    let resolved = ThemeOptions {
+        accent: palette.accent_name.clone()
+        string_style: options.string_style
+        italic_comments: options.italic_comments
+        transparent: options.transparent
+    }
+    let tokens = SemanticTokens.from_palette(palette, resolved)
+    let scales = ToneScales.from_palette(palette)
+    let string_color = options.string_style.color(palette)
+    let diff_add_content_bg = blend_srgb(palette.bg.base, palette.sem.success, 0.24)
+    let diff_delete_content_bg = blend_srgb(palette.bg.base, palette.sem.error, 0.24)
+    Theme {
+        options: move resolved
+        palette: move palette
+        tokens: move tokens
+        scales: move scales
+        string_color
+        diff_add_content_bg
+        diff_delete_content_bg
+    }
+}
+
+pub fn ToneScales.from_palette(p: Palette) -> ToneScales {
+    ToneScales {
+        gray:  neutral_scale9(p)
+        brand: accent_scale9(p)
+        blue:  semantic_scale9(p.bg.base, p.sem.info)
+        green: semantic_scale9(p.bg.base, p.sem.success)
+        amber: semantic_scale9(p.bg.base, p.sem.warning)
+        red:   semantic_scale9(p.bg.base, p.sem.error)
+    }
+}
+
+priv fn neutral_scale9(p: Palette) -> ToneScale9 {
+    ToneScale9 {
+        s100: p.fg.bright
+        s200: p.fg.base
+        s300: p.fg.muted
+        s400: p.fg.dim
+        s500: p.fg.comment
+        s600: p.fg.faint
+        s700: p.bg.border
+        s800: p.bg.surface
+        s900: p.bg.base
+    }
+}
+
+priv fn accent_scale9(p: Palette) -> ToneScale9 {
+    let ok = p.accent.base.to_oklch()
+    let is_mono = p.accent.chroma < 0.008
+    let c = if is_mono { 0.0 } else { ok.c }
+    let h = if is_mono { 0.0 } else { ok.h }
+
+    ToneScale9 {
+        s100: p.accent.bright
+        s200: Oklch { l: std.f64.clamp(ok.l + 0.03, 0.86, 0.92), c: c * 0.82, h }.to_srgb_gamut()
+        s300: Oklch { l: std.f64.clamp(ok.l + 0.015, 0.82, 0.90), c: c * 0.92, h }.to_srgb_gamut()
+        s400: p.accent.base
+        s500: p.accent.muted
+        s600: Oklch { l: 0.48, c: c * 0.75, h }.to_srgb_gamut()
+        s700: Oklch { l: 0.34, c: c * 0.60, h }.to_srgb_gamut()
+        s800: p.accent.subtle
+        s900: blend_srgb(p.bg.base, p.accent.base, 0.05)
+    }
+}
+
+priv fn semantic_scale9(bg_base: Srgb, anchor: Srgb) -> ToneScale9 {
+    let ok = anchor.to_oklch()
+    let h = ok.h
+    let c = ok.c
+
+    ToneScale9 {
+        s100: Oklch { l: 0.93, c: c * 0.38, h }.to_srgb_gamut()
+        s200: Oklch { l: 0.83, c: c * 0.72, h }.to_srgb_gamut()
+        s300: Oklch { l: std.f64.clamp(ok.l + 0.07, 0.72, 0.85), c: c * 0.90, h }.to_srgb_gamut()
+        s400: anchor
+        s500: Oklch { l: std.f64.clamp(ok.l - 0.11, 0.45, 0.65), c: c * 0.92, h }.to_srgb_gamut()
+        s600: Oklch { l: 0.42, c: c * 0.75, h }.to_srgb_gamut()
+        s700: Oklch { l: 0.31, c: c * 0.60, h }.to_srgb_gamut()
+        s800: blend_srgb(bg_base, anchor, 0.14)
+        s900: blend_srgb(bg_base, anchor, 0.07)
+    }
+}

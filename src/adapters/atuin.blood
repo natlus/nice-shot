@@ -1,0 +1,38 @@
+namespace nice_shot
+
+/// Atuin shell history theme (`extras/atuin/nice-shot.toml`).
+@derive(Copy)
+pub struct AtuinAdapter {}
+
+impl ThemeAdapter for AtuinAdapter {
+    fn info() -> AdapterInfo {
+        AdapterInfo {
+            id: "atuin"
+            name: "Atuin"
+            description: "Shell history theme"
+            tier: 2
+            format: .Toml
+        }
+    }
+
+    fn emit(theme: Theme) -> Vec<GeneratedFile> {
+        let p: view Palette = theme.palette
+        let b = ""
+        push_hash_header(mut b, p)
+        push_line(mut b, "")
+        push_line(mut b, "[theme]")
+        push_line(mut b, "name = \"nice-shot\"")
+        push_line(mut b, "")
+        push_line(mut b, "[colors]")
+        push_line(mut b, "AlertInfo = \"${p.sem.success.to_hex()}\"")
+        push_line(mut b, "AlertWarn = \"${p.sem.warning.to_hex()}\"")
+        push_line(mut b, "AlertError = \"${p.sem.error.to_hex()}\"")
+        push_line(mut b, "Annotation = \"${p.fg.dim.to_hex()}\"")
+        push_line(mut b, "Base = \"${p.fg.base.to_hex()}\"")
+        push_line(mut b, "Guidance = \"${p.fg.faint.to_hex()}\"")
+        push_line(mut b, "Important = \"${p.accent.base.to_hex()}\"")
+        push_line(mut b, "Title = \"${p.accent.base.to_hex()}\"")
+
+        [GeneratedFile { path: "extras/atuin/nice-shot.toml", content: move b }]
+    }
+}
