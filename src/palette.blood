@@ -91,14 +91,16 @@ pub struct AccentPreset {
     pub name: str
     pub hex: str
     pub summary: str
+    pub alias: str = ""
 }
 
-/// Default Vesper-inspired warm peach-orange accent seed.
-pub const DEFAULT_ACCENT_NAME: str = "vesper"
-pub const DEFAULT_ACCENT_HEX: str = "#ffc799"
+/// Default warm sunset-orange accent seed (`öresund`).
+pub const DEFAULT_ACCENT_NAME: str = "öresund"
+pub const DEFAULT_ACCENT_HEX: str = "#ff8a3d"
 
-pub const ACCENT_PRESETS: [AccentPreset; 9] = [
-    AccentPreset { name: "vesper",   hex: "#ffc799", summary: "Warm peach-orange (default, Vesper-inspired)" }
+pub const ACCENT_PRESETS: [AccentPreset; 10] = [
+    AccentPreset { name: "öresund",  hex: "#ff8a3d", summary: "Vibrant warm sunset orange (default)", alias: "oresund" }
+    AccentPreset { name: "vesper",   hex: "#ffc799", summary: "Warm peach-orange (Vesper-inspired)" }
     AccentPreset { name: "amber",    hex: "#f0c078", summary: "Warm muted gold-amber (Gruber-inspired)" }
     AccentPreset { name: "sage",     hex: "#93d4a8", summary: "Calm botanical sage green" }
     AccentPreset { name: "mint",     hex: "#8ad4c8", summary: "Cool seafoam mint-teal" }
@@ -131,13 +133,37 @@ pub fn pure_neutrals() -> Neutrals {
     }
 }
 
-/// Look up a named accent preset (case-insensitive ASCII).
+priv fn preset_name_matches(want: str, candidate: str) -> bool {
+    if candidate.is_empty() { return false }
+    let wb = std.bytes.of_str(want)
+    let cb = std.bytes.of_str(candidate)
+    if wb.len() != cb.len() { return false }
+    if std.bytes.eq_ignore_ascii_case(wb, 0, wb.len(), candidate) { return true }
+    let i: u64 = 0
+    while i < wb.len() {
+        let a = wb[i]
+        let b = cb[i]
+        let a_low = if a >= 'A' && a <= 'Z' { a + 32 } else { a }
+        let b_low = if b >= 'A' && b <= 'Z' { b + 32 } else { b }
+        if a_low != b_low {
+            // Fold UTF-8 `Ö` (c3 96) to `ö` (c3 b6).
+            if i > 0 && wb[i - 1] == 0xc3 && cb[i - 1] == 0xc3 && a == 0x96 && b == 0xb6 {
+                i = i + 1
+                continue
+            }
+            return false
+        }
+        i = i + 1
+    }
+    true
+}
+
+/// Look up a named accent preset (case-insensitive, including ASCII aliases).
 pub fn find_preset(name: str) -> Option<AccentPreset> {
     let want = name.trim()
-    let want_bytes = std.bytes.of_str(want)
     for i in 0..ACCENT_PRESETS.len() {
         let p = ACCENT_PRESETS[i]
-        if want_bytes.len() == p.name.len() && std.bytes.eq_ignore_ascii_case(want_bytes, 0, want_bytes.len(), p.name) {
+        if preset_name_matches(want, p.name) || preset_name_matches(want, p.alias) {
             return .Some(p)
         }
     }

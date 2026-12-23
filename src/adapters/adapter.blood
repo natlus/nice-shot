@@ -8,6 +8,7 @@ pub enum OutputFormat {
     Yaml
     Xml
     Lua
+    Css
     Plain
 }
 
@@ -18,6 +19,7 @@ pub fn OutputFormat.as_str(f: OutputFormat) -> str {
         .Yaml => "yaml"
         .Xml => "xml"
         .Lua => "lua"
+        .Css => "css"
         .Plain => "plain"
     }
 }

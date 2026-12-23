@@ -11,7 +11,7 @@ A monochromatic, high-legibility minimalist dark theme on `#101010` with a singl
 ## Goal
 
 - **Luminance over hue soup** — Sort code into a pure neutral brightness ladder (`#525252` → `#f2f2f2`) on `#101010`, using **bold** keywords and *italic* comments instead of extra colors.
-- **One swappable accent** — Derive `accent.base`, `accent.bright`, `accent.muted`, `accent.subtle`, and auto-contrasted `accent.fg` in OKLCH from any preset or `#RRGGBB` hex seed (default: `vesper` `#ffc799`), reserving the accent for syntax anchors (functions, methods, types, tags) and active UI focus.
+- **One swappable accent** — Derive `accent.base`, `accent.bright`, `accent.muted`, `accent.subtle`, and auto-contrasted `accent.fg` in OKLCH from any preset or `#RRGGBB` hex seed (default: `öresund` `#ff8a3d`), reserving the accent for syntax anchors (functions, methods, types, tags) and active UI focus.
 - **Transparency-safe & scannable** — Strictly achromatic neutrals with lifted dark text tiers for transparent editors/terminals, plus muted semantic exceptions for diagnostics, diffs, and ANSI slots.
 - **Single source of truth** — Generated outputs (`colors/`, `lua/nice-shot/`, `extras/`) are committed to the repo so you can install the theme without installing Blood.
 
@@ -27,10 +27,11 @@ A monochromatic, high-legibility minimalist dark theme on `#101010` with a singl
 - **Ghostty** — `extras/ghostty/nice-shot`
 - **Zed** — `extras/zed/nice-shot.json`
 - **Helix** — `extras/helix/nice-shot.toml`
+- **CSS** — `extras/css/nice-shot.css`
 
 ## Palette
 
-Default `vesper` accent. The neutrals stay the same for every accent.
+Default `öresund` accent (`#ff8a3d` seed). The neutrals stay the same for every accent.
 
 | Role | Hex | Used for |
 | --- | --- | --- |
@@ -46,10 +47,10 @@ Default `vesper` accent. The neutrals stay the same for every accent.
 | `fg.muted` | `#9e9e9e` | Keywords (**bold**), builtins |
 | `fg.base` | `#d4d4d4` | Text, variables |
 | `fg.bright` | `#f2f2f2` | Constants, numbers, headings |
-| `accent.base` | `#ffc799` | Functions, types, tags, active focus |
-| `accent.bright` | `#ffdfc6` | High-emphasis accent |
-| `accent.muted` | `#ba906f` | Strings |
-| `accent.subtle` | `#26201c` | Tinted surfaces, search matches |
+| `accent.base` | `#ff9a5e` | Functions, types, tags, active focus |
+| `accent.bright` | `#ffcbae` | High-emphasis accent |
+| `accent.muted` | `#d18458` | Strings |
+| `accent.subtle` | `#261c17` | Tinted surfaces, search matches |
 | `error` | `#d96868` | Errors, deletions |
 | `warning` | `#d4bc75` | Warnings (`#e0a370` when the accent isn't a warm orange) |
 | `success` | `#7fa384` | Success, additions |
@@ -59,7 +60,8 @@ Default `vesper` accent. The neutrals stay the same for every accent.
 
 | Preset | Seed | |
 | --- | --- | --- |
-| `vesper` | `#ffc799` | Warm peach-orange (default) |
+| `öresund` (`oresund`) | `#ff8a3d` | Vibrant warm sunset orange (default) |
+| `vesper` | `#ffc799` | Warm peach-orange |
 | `amber` | `#f0c078` | Muted gold-amber |
 | `sage` | `#93d4a8` | Botanical green |
 | `mint` | `#8ad4c8` | Seafoam teal |
@@ -113,6 +115,7 @@ Clone the repo, then copy or symlink the file for your tool. Paths assume the de
 | Ghostty (1.3+) | `~/.config/ghostty/themes/nice-shot` | Set `theme = nice-shot` in the Ghostty config |
 | Zed | `~/.config/zed/themes/nice-shot.json` | Pick `Nice Shot` in the theme selector |
 | Helix | `~/.config/helix/themes/nice-shot.toml` | Set `theme = "nice-shot"` in `config.toml` |
+| CSS (Websites) | Import `extras/css/nice-shot.css` into your stylesheet | Use `--ns-*` custom properties (surfaces, text, accent, semantics, syntax, 100–900 scales, ANSI) |
 
 For example, with Ghostty:
 
@@ -121,10 +124,43 @@ mkdir -p ~/.config/ghostty/themes
 ln -s "$PWD/extras/ghostty/nice-shot" ~/.config/ghostty/themes/nice-shot
 ```
 
+### Websites (CSS)
+
+`extras/css/nice-shot.css` exposes only `--ns-*` custom properties on `:root` and `[data-theme="nice-shot"]` with no global element styles or resets, so it drops cleanly into plain CSS or frameworks like Tailwind v4:
+
+```css
+@import "./nice-shot.css";
+
+html {
+  color-scheme: dark;
+  background: var(--ns-bg);
+  color: var(--ns-fg);
+}
+
+a { color: var(--ns-accent); }
+a:hover { color: var(--ns-accent-bright); }
+```
+
+With Tailwind v4, bind any tokens you want inside `@theme inline`:
+
+```css
+@import "tailwindcss";
+@import "./nice-shot.css";
+
+@theme inline {
+  --color-background: var(--ns-bg);
+  --color-surface: var(--ns-surface);
+  --color-border: var(--ns-border);
+  --color-foreground: var(--ns-fg);
+  --color-muted: var(--ns-fg-muted);
+  --color-accent: var(--ns-accent);
+}
+```
+
 ### Generator Commands (Requires [Blood](https://github.com/anomalyco/blood))
 
 ```sh
-# List built-in accent presets (vesper, amber, sage, mint, ice, lavender, rose, coral, mono)
+# List built-in accent presets (öresund, vesper, amber, sage, mint, ice, lavender, rose, coral, mono)
 blood run -- presets
 
 # List registered adapters, formats, and output paths
@@ -139,7 +175,7 @@ blood run -- inspect --accent "#88c0d0"
 blood run -- export
 blood run -- export --accent ice --strings fg-bright
 
-# Regenerate all targets with the default accent (vesper)
+# Regenerate all targets with the default accent (öresund)
 blood run -- generate
 
 # Swap accent, target, or style options
@@ -155,8 +191,8 @@ blood test
 
 | Flag | Default | Description |
 | --- | --- | --- |
-| `-a, --accent <ACCENT>` | `vesper` | Preset name or `#RRGGBB` hex seed |
-| `-t, --target <TARGET>` | `all` | `all`, `nvim`, `opencode`, `rex`, `hunk`, `lazygit`, `atuin`, `bat`, `ghostty`, `zed`, or `helix` |
+| `-a, --accent <ACCENT>` | `öresund` | Preset name or `#RRGGBB` hex seed |
+| `-t, --target <TARGET>` | `all` | `all`, `nvim`, `opencode`, `rex`, `hunk`, `lazygit`, `atuin`, `bat`, `ghostty`, `zed`, `helix`, or `css` |
 | `-s, --strings <STRINGS>` | `accent-muted` | `accent-muted` or `fg-bright` |
 | `--no-italics` | `false` | Disable italic styling on comments |
 | `--transparent` | `false` | Enable transparent canvas mode by default in Neovim |

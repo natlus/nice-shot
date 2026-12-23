@@ -6,8 +6,8 @@ namespace nice_shot
 pub enum Cli {
     /// Generate theme files (see `nice-shot targets` for supported tools).
     Generate {
-        /// Accent preset name (vesper, amber, sage, mint, ice, lavender, rose, coral, mono) or hex (#RRGGBB).
-        @cli.Command(short: "a", long: "accent", default: "vesper")
+        /// Accent preset name (öresund, vesper, amber, sage, mint, ice, lavender, rose, coral, mono) or hex (#RRGGBB).
+        @cli.Command(short: "a", long: "accent", default: "öresund")
         accent: str
         /// Target id or alias from `nice-shot targets`, or `all`.
         @cli.Command(short: "t", long: "target", default: "all")
@@ -28,13 +28,13 @@ pub enum Cli {
     /// Inspect the resolved palette and WCAG contrast ratios for an accent.
     Inspect {
         /// Accent preset name or hex color (#RRGGBB).
-        @cli.Command(short: "a", long: "accent", default: "vesper")
+        @cli.Command(short: "a", long: "accent", default: "öresund")
         accent: str
     }
     /// Print the resolved theme as versioned JSON, for adapters written in any language.
     Export {
         /// Accent preset name or hex color (#RRGGBB).
-        @cli.Command(short: "a", long: "accent", default: "vesper")
+        @cli.Command(short: "a", long: "accent", default: "öresund")
         accent: str
         /// String color strategy: accent-muted or fg-bright.
         @cli.Command(short: "s", long: "strings", default: "accent-muted")
@@ -146,7 +146,8 @@ priv fn run_cmd(cmd: Cli) -> u8 needs { std.sys.Fs, std.sys.Stdio } fails { std.
             push_line(mut b, "Built-in accent presets:")
             for i in 0..ACCENT_PRESETS.len() {
                 let pr = ACCENT_PRESETS[i]
-                push_line(mut b, "  ${pr.name} (${pr.hex}) — ${pr.summary}")
+                let alias_note = if pr.alias.is_empty() { "" } else { "  (alias: ${pr.alias})" }
+                push_line(mut b, "  ${pr.name} (${pr.hex}) — ${pr.summary}$alias_note")
             }
             std.sys.Stdio.write_out(b)?
             0u8

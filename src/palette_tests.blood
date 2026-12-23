@@ -77,6 +77,17 @@ test "default vesper accent derivation and warning collision shift" {
     assert mono.accent.bright.is_neutral()
     assert mono.accent.muted.is_neutral()
     assert !mono.sem.warning_shifted
+
+    // öresund is the default preset and resolves with diacritic, uppercase Ö, and ASCII alias
+    let oresund = Palette.build("")?
+    assert oresund.accent_name == "öresund"
+    assert oresund.accent.seed.to_hex() == "#ff8a3d"
+    assert oresund.accent.base.to_hex() == "#ff9a5e"
+    assert oresund.sem.warning_shifted
+    assert Palette.build("öresund")? == oresund
+    assert Palette.build("Öresund")? == oresund
+    assert Palette.build("oresund")? == oresund
+    assert Palette.build("ORESUND")? == oresund
 }
 
 test "all presets pass contrast invariants" {

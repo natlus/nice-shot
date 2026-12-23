@@ -14,10 +14,11 @@ pub enum Adapter {
     Ghostty
     Zed
     Helix
+    Css
 }
 
 /// Registered adapters in listing and generation order.
-pub const ADAPTERS: [Adapter; 10] = [.Nvim, .Opencode, .Rex, .Hunk, .Lazygit, .Atuin, .Bat, .Ghostty, .Zed, .Helix]
+pub const ADAPTERS: [Adapter; 11] = [.Nvim, .Opencode, .Rex, .Hunk, .Lazygit, .Atuin, .Bat, .Ghostty, .Zed, .Helix, .Css]
 
 pub fn Adapter.info(a: Adapter) -> AdapterInfo {
     match a {
@@ -31,6 +32,7 @@ pub fn Adapter.info(a: Adapter) -> AdapterInfo {
         .Ghostty => GhosttyAdapter.info()
         .Zed => ZedAdapter.info()
         .Helix => HelixAdapter.info()
+        .Css => CssAdapter.info()
     }
 }
 
@@ -46,6 +48,7 @@ pub fn Adapter.emit(a: Adapter, theme: Theme) -> Vec<GeneratedFile> {
         .Ghostty => GhosttyAdapter.emit(theme)
         .Zed => ZedAdapter.emit(theme)
         .Helix => HelixAdapter.emit(theme)
+        .Css => CssAdapter.emit(theme)
     }
 }
 

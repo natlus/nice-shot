@@ -91,6 +91,7 @@ Using [Blood](https://blood-lang.org/) (`https://github.com/anomalyco/blood`) fo
 8. **Ghostty** — `extras/ghostty/nice-shot`
 9. **Zed** — `extras/zed/nice-shot.json`
 10. **Helix** — `extras/helix/nice-shot.toml`
+11. **CSS** — `extras/css/nice-shot.css`
 
 ## Roadmap
 
