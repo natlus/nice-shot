@@ -1,4 +1,6 @@
 .blood/
+.claude/
+.DS_Store
 *.exe
 *.dll
 *.pdb

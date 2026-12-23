@@ -64,18 +64,16 @@ Using [Blood](https://blood-lang.org/) (`https://github.com/anomalyco/blood`) fo
 
 ## Target Tooling (Priority Order)
 
-Reference existing configs in `/Users/jessul01/dotfiles`:
-
 ### Tier 1 (Daily Drivers)
-1. **Neovim** — `colors/nice-shot.lua` + `lua/nice-shot/` (Treesitter + `@lsp.*` parity, `snacks.nvim`, `blink.cmp`, `mini.statusline`, `satellite.nvim`, `tiny-inline-diagnostic.nvim`, `which-key`, `trouble`, `gitsigns`, transparent & italics toggles). Ref: `/Users/jessul01/dotfiles/nvim/lua/ns/plugins/ui.lua`
-2. **OpenCode** — `extras/opencode/nice-shot.json` (full 100–900 tonal scales matching schema). Ref: `/Users/jessul01/dotfiles/opencode/themes/lackluster.json`
-3. **Rex** — Primary daily-driver terminal! Check Rex's theme format / config docs and generate a native Rex theme. Ref: `/Users/jessul01/dotfiles/rex/`
+1. **Neovim** — `colors/nice-shot.lua` + `lua/nice-shot/` (Treesitter + `@lsp.*` parity, `snacks.nvim`, `blink.cmp`, `mini.statusline`, `satellite.nvim`, `tiny-inline-diagnostic.nvim`, `which-key`, `trouble`, `gitsigns`, transparent & italics toggles).
+2. **OpenCode** — `extras/opencode/nice-shot.json` (full 100–900 tonal scales matching schema).
+3. **Rex** — Primary daily-driver terminal; native Rex theme (`extras/rex/nice-shot`).
 
 ### Tier 2 (CLI / TUI Tools)
-4. **Hunk** — Ref: `/Users/jessul01/dotfiles/hunk/config.toml`
-5. **Lazygit** — Ref: `/Users/jessul01/dotfiles/lazygit/config.yml`
-6. **Atuin** — Ref: `/Users/jessul01/dotfiles/atuin/themes/lackluster.toml`
-7. **Bat** — Ref: `/Users/jessul01/dotfiles/bat/themes/Lackluster.tmTheme`
+4. **Hunk** — `extras/hunk/nice-shot.toml`
+5. **Lazygit** — `extras/lazygit/nice-shot.yml`
+6. **Atuin** — `extras/atuin/nice-shot.toml`
+7. **Bat** — `extras/bat/NiceShot.tmTheme`
 
 ### Tier 3 (Optional)
 8. **Ghostty**, **Zed**, **Helix** — secondary ports if desired.
@@ -90,5 +88,5 @@ Reference existing configs in `/Users/jessul01/dotfiles`:
    - Live-test in Neovim and **A/B test strings (Option 1 `accent.muted` vs. Option 2 `fg.bright`)** + italic comments.
 3. **Phase 3 — Rex, OpenCode & CLI Ports**
    - Generate themes for Rex, OpenCode, Hunk, Lazygit, Atuin, and Bat (plus optional Ghostty/Zed/Helix).
-4. **Phase 4 — Dotfiles Integration & Accent Swapping**
-   - Wire into `/Users/jessul01/dotfiles`, test swapping 2–3 alternative accents end-to-end, and polish `README.md` for publishing.
+4. **Phase 4 — Integration & Accent Swapping**
+   - Wire into local configs, test swapping 2–3 alternative accents end-to-end, and polish `README.md` for publishing.
