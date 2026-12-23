@@ -1,6 +1,31 @@
 namespace nice_shot
 
-/// Rex (and Ghostty-compatible) terminal theme (`extras/rex/nice-shot`).
+/// Push the ANSI palette and base colors in the `key = value` syntax Rex and Ghostty share.
+priv fn push_terminal_colors(mut b: str, p: Palette) {
+    push_line(mut b, "palette = 0=${p.ansi.black.to_hex()}")
+    push_line(mut b, "palette = 1=${p.ansi.red.to_hex()}")
+    push_line(mut b, "palette = 2=${p.ansi.green.to_hex()}")
+    push_line(mut b, "palette = 3=${p.ansi.yellow.to_hex()}")
+    push_line(mut b, "palette = 4=${p.ansi.blue.to_hex()}")
+    push_line(mut b, "palette = 5=${p.ansi.magenta.to_hex()}")
+    push_line(mut b, "palette = 6=${p.ansi.cyan.to_hex()}")
+    push_line(mut b, "palette = 7=${p.ansi.white.to_hex()}")
+    push_line(mut b, "palette = 8=${p.ansi.bright_black.to_hex()}")
+    push_line(mut b, "palette = 9=${p.ansi.bright_red.to_hex()}")
+    push_line(mut b, "palette = 10=${p.ansi.bright_green.to_hex()}")
+    push_line(mut b, "palette = 11=${p.ansi.bright_yellow.to_hex()}")
+    push_line(mut b, "palette = 12=${p.ansi.bright_blue.to_hex()}")
+    push_line(mut b, "palette = 13=${p.ansi.bright_magenta.to_hex()}")
+    push_line(mut b, "palette = 14=${p.ansi.bright_cyan.to_hex()}")
+    push_line(mut b, "palette = 15=${p.ansi.bright_white.to_hex()}")
+    push_line(mut b, "background = ${p.bg.base.to_hex()}")
+    push_line(mut b, "foreground = ${p.fg.base.to_hex()}")
+    push_line(mut b, "cursor-color = ${p.accent.base.to_hex()}")
+    push_line(mut b, "selection-background = ${p.bg.selection.to_hex()}")
+    push_line(mut b, "selection-foreground = ${p.fg.bright.to_hex()}")
+}
+
+/// Rex terminal theme (`extras/rex/nice-shot`).
 @derive(Copy)
 pub struct RexAdapter {}
 
@@ -9,7 +34,7 @@ impl ThemeAdapter for RexAdapter {
         AdapterInfo {
             id: "rex"
             name: "Rex"
-            description: "Terminal colors, also readable by Ghostty"
+            description: "Terminal colors"
             tier: 1
             format: .Plain
         }
@@ -18,27 +43,7 @@ impl ThemeAdapter for RexAdapter {
     fn emit(theme: Theme) -> Vec<GeneratedFile> {
         let p: view Palette = theme.palette
         let b = ""
-        push_line(mut b, "palette = 0=${p.ansi.black.to_hex()}")
-        push_line(mut b, "palette = 1=${p.ansi.red.to_hex()}")
-        push_line(mut b, "palette = 2=${p.ansi.green.to_hex()}")
-        push_line(mut b, "palette = 3=${p.ansi.yellow.to_hex()}")
-        push_line(mut b, "palette = 4=${p.ansi.blue.to_hex()}")
-        push_line(mut b, "palette = 5=${p.ansi.magenta.to_hex()}")
-        push_line(mut b, "palette = 6=${p.ansi.cyan.to_hex()}")
-        push_line(mut b, "palette = 7=${p.ansi.white.to_hex()}")
-        push_line(mut b, "palette = 8=${p.ansi.bright_black.to_hex()}")
-        push_line(mut b, "palette = 9=${p.ansi.bright_red.to_hex()}")
-        push_line(mut b, "palette = 10=${p.ansi.bright_green.to_hex()}")
-        push_line(mut b, "palette = 11=${p.ansi.bright_yellow.to_hex()}")
-        push_line(mut b, "palette = 12=${p.ansi.bright_blue.to_hex()}")
-        push_line(mut b, "palette = 13=${p.ansi.bright_magenta.to_hex()}")
-        push_line(mut b, "palette = 14=${p.ansi.bright_cyan.to_hex()}")
-        push_line(mut b, "palette = 15=${p.ansi.bright_white.to_hex()}")
-        push_line(mut b, "background = ${p.bg.base.to_hex()}")
-        push_line(mut b, "foreground = ${p.fg.base.to_hex()}")
-        push_line(mut b, "cursor-color = ${p.accent.base.to_hex()}")
-        push_line(mut b, "selection-background = ${p.bg.selection.to_hex()}")
-        push_line(mut b, "selection-foreground = ${p.fg.bright.to_hex()}")
+        push_terminal_colors(mut b, p)
 
         [GeneratedFile { path: "extras/rex/nice-shot", content: move b }]
     }

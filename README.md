@@ -24,6 +24,50 @@ A monochromatic, high-legibility minimalist dark theme on `#101010` with a singl
 - **Lazygit** — `extras/lazygit/nice-shot.yml`
 - **Atuin** — `extras/atuin/nice-shot.toml`
 - **Bat** — `extras/bat/NiceShot.tmTheme`
+- **Ghostty** — `extras/ghostty/nice-shot`
+- **Zed** — `extras/zed/nice-shot.json`
+- **Helix** — `extras/helix/nice-shot.toml`
+
+## Palette
+
+Default `vesper` accent. The neutrals stay the same for every accent.
+
+| Role | Hex | Used for |
+| --- | --- | --- |
+| `bg.recessed` | `#0b0b0b` | Status lines, inactive bars |
+| `bg.base` | `#101010` | Canvas |
+| `bg.surface` | `#161616` | Floats, popups, cursor line |
+| `bg.raised` | `#1e1e1e` | Active rows, hover |
+| `bg.border` | `#2a2a2a` | Borders, dividers |
+| `bg.selection` | `#333333` | Selection |
+| `fg.faint` | `#525252` | Line numbers |
+| `fg.comment` | `#707070` | Comments (*italic*) |
+| `fg.dim` | `#808080` | Punctuation, operators |
+| `fg.muted` | `#9e9e9e` | Keywords (**bold**), builtins |
+| `fg.base` | `#d4d4d4` | Text, variables |
+| `fg.bright` | `#f2f2f2` | Constants, numbers, headings |
+| `accent.base` | `#ffc799` | Functions, types, tags, active focus |
+| `accent.bright` | `#ffdfc6` | High-emphasis accent |
+| `accent.muted` | `#ba906f` | Strings |
+| `accent.subtle` | `#26201c` | Tinted surfaces, search matches |
+| `error` | `#d96868` | Errors, deletions |
+| `warning` | `#d4bc75` | Warnings (`#e0a370` when the accent isn't a warm orange) |
+| `success` | `#7fa384` | Success, additions |
+| `info` | `#7e93b0` | Info, changes |
+
+**Accent presets:**
+
+| Preset | Seed | |
+| --- | --- | --- |
+| `vesper` | `#ffc799` | Warm peach-orange (default) |
+| `amber` | `#f0c078` | Muted gold-amber |
+| `sage` | `#93d4a8` | Botanical green |
+| `mint` | `#8ad4c8` | Seafoam teal |
+| `ice` | `#8fc4f5` | Pale sky blue |
+| `lavender` | `#c2a8f5` | Soft lavender |
+| `rose` | `#f2a0b8` | Dusty pink |
+| `coral` | `#f09a8e` | Terracotta coral |
+| `mono` | `#c8c8c8` | Achromatic silver |
 
 ## Usage
 
@@ -42,6 +86,39 @@ A monochromatic, high-legibility minimalist dark theme on `#101010` with a singl
     vim.cmd.colorscheme("nice-shot")
   end,
 }
+```
+
+**Compare styles live.** These commands are available once the colorscheme is loaded. They reapply the theme and last for the session; put the winner in `setup()`.
+
+| Command | Switches |
+| --- | --- |
+| `:NiceShotToggleStrings` | Strings between `accent-muted` and `fg-bright` |
+| `:NiceShotToggleItalics` | Italic comments |
+| `:NiceShotToggleTransparency` | Transparent background |
+
+To map one: `vim.keymap.set("n", "<leader>us", "<cmd>NiceShotToggleStrings<cr>")`. To adjust single groups, pass `on_highlights = function(groups, palette) ... end` to `setup()`.
+
+### Other tools
+
+Clone the repo, then copy or symlink the file for your tool. Paths assume the default config directory on macOS and Linux.
+
+| Tool | Put the file at | Then |
+| --- | --- | --- |
+| OpenCode | `~/.config/opencode/themes/nice-shot.json` | Pick `nice-shot` with `/themes` |
+| Rex | `~/.config/rex/themes/nice-shot` | Select the `nice-shot` theme |
+| Hunk | Paste into `~/.config/hunk/config.toml` | Set `theme = "nice-shot"` at the top of that file |
+| Lazygit | Merge into `config.yml` in the directory `lazygit --print-config-dir` prints | Restart Lazygit |
+| Atuin | `~/.config/atuin/themes/nice-shot.toml` | Set `name = "nice-shot"` under `[theme]` in `config.toml` |
+| Bat | `$(bat --config-dir)/themes/NiceShot.tmTheme` | Run `bat cache --build`, then use `--theme="NiceShot"` |
+| Ghostty (1.3+) | `~/.config/ghostty/themes/nice-shot` | Set `theme = nice-shot` in the Ghostty config |
+| Zed | `~/.config/zed/themes/nice-shot.json` | Pick `Nice Shot` in the theme selector |
+| Helix | `~/.config/helix/themes/nice-shot.toml` | Set `theme = "nice-shot"` in `config.toml` |
+
+For example, with Ghostty:
+
+```sh
+mkdir -p ~/.config/ghostty/themes
+ln -s "$PWD/extras/ghostty/nice-shot" ~/.config/ghostty/themes/nice-shot
 ```
 
 ### Generator Commands (Requires [Blood](https://github.com/anomalyco/blood))
@@ -79,7 +156,7 @@ blood test
 | Flag | Default | Description |
 | --- | --- | --- |
 | `-a, --accent <ACCENT>` | `vesper` | Preset name or `#RRGGBB` hex seed |
-| `-t, --target <TARGET>` | `all` | `all`, `nvim`, `opencode`, `rex`, `hunk`, `lazygit`, `atuin`, or `bat` |
+| `-t, --target <TARGET>` | `all` | `all`, `nvim`, `opencode`, `rex`, `hunk`, `lazygit`, `atuin`, `bat`, `ghostty`, `zed`, or `helix` |
 | `-s, --strings <STRINGS>` | `accent-muted` | `accent-muted` or `fg-bright` |
 | `--no-italics` | `false` | Disable italic styling on comments |
 | `--transparent` | `false` | Enable transparent canvas mode by default in Neovim |
@@ -88,7 +165,11 @@ blood test
 ## What's Left to Do
 
 - [ ] Live-test and tune highlights in Neovim across real codebases
-- [ ] A/B test string styling (`accent-muted` vs `fg-bright`) and italic comments
-- [ ] End-to-end test swapping multiple accents across all target tools
-- [ ] Optional extra targets (Ghostty, Zed, Helix)
-- [ ] Add a `LICENSE` file before making the repository public
+- [ ] Choose a string style (`accent-muted` vs `fg-bright`) and italic comments using the toggle commands
+- [x] End-to-end test swapping multiple accents across all target tools
+- [x] Optional extra targets (Ghostty, Zed, Helix)
+- [x] Add a `LICENSE` file before making the repository public
+
+## License
+
+[MIT](LICENSE)

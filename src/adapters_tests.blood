@@ -89,6 +89,9 @@ test "adapters write to distinct pinned paths" {
         "extras/lazygit/nice-shot.yml"
         "extras/atuin/nice-shot.toml"
         "extras/bat/NiceShot.tmTheme"
+        "extras/ghostty/nice-shot"
+        "extras/zed/nice-shot.json"
+        "extras/helix/nice-shot.toml"
     ]
     assert files.len() == expected.len()
     let paths: Set<str> = Set.new()
@@ -168,6 +171,90 @@ test "adapters map theme colors to the right keys" {
     assert bat.contains("<string>italic</string>")
     assert bat.contains("<string>bold</string>")
     assert bat.contains("<string>#ffc799</string>")
+
+    let ghostty = emit_one(.Ghostty, theme)
+    assert ghostty.contains("palette = 15=#f2f2f2")
+    assert ghostty.contains("background = #101010")
+    assert ghostty.contains("cursor-color = #ffc799")
+    assert ghostty.contains("cursor-text = #101010")
+
+    let zed = emit_one(.Zed, theme)
+    let zed_root = std.json.Cursor.new(std.bytes.of_str(zed))
+    assert zed_root.field("$$schema")?.as_str()? == "https://zed.dev/schema/themes/v0.2.0.json"
+    assert zed.contains("\"editor.background\": \"#101010\"")
+    assert zed.contains("\"text.accent\": \"#ffc799\"")
+
+    let helix = toml.parse(emit_one(.Helix, theme))?
+    let .Some(helix_fn) = helix.get_table("function") else { assert false; return }
+    assert helix_fn.get_str("fg") == .Some("#ffc799")
+    let .Some(helix_bg) = helix.get_table("ui.background") else { assert false; return }
+    assert helix_bg.get_str("bg") == .Some("#101010")
+}
+
+/// Every `#rrggbb` literal in `text`.
+priv fn hex_colors(text: str) -> Set<str> {
+    let out: Set<str> = Set.new()
+    let bytes = std.bytes.of_str(text)
+    let i: u64 = 0
+    while i + 7 <= bytes.len() {
+        if bytes[i] == '#' {
+            let digits: u64 = 0
+            while digits < 6 && is_hex_digit(bytes[i + 1 + digits]) { digits = digits + 1 }
+            if digits == 6 { out.insert(text[i..i + 7].clone()) }
+        }
+        i = i + 1
+    }
+    move out
+}
+
+priv fn is_hex_digit(c: u8) -> bool {
+    (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F')
+}
+
+priv fn emit_joined(a: Adapter, theme: Theme) -> str {
+    let out = ""
+    for f in a.emit(theme) { out.push(f.content) }
+    move out
+}
+
+test "end to end: swapping accents recolors every adapter with only that theme's colors" {
+    let vesper = Theme.build(ThemeOptions {})?
+    for accent in ["vesper", "ice", "sage", "mono", "#88c0d0"] {
+        for string_style in [StringStyle.AccentMuted, StringStyle.FgBright] {
+            for italic_comments in [true, false] {
+                let theme = Theme.build(ThemeOptions { accent: accent.clone(), string_style, italic_comments })?
+                let allowed = hex_colors(ThemeExport.from_theme(theme).to_json_text()?)
+                for a in ADAPTERS {
+                    let files = a.emit(theme)
+                    for f in files {
+                        check_format(a.info().format, f.content)?
+                        for c in hex_colors(f.content).items_view() {
+                            assert allowed.contains(c)
+                        }
+                    }
+                    let text = emit_joined(a, theme)
+                    assert text.contains(theme.palette.accent.base.to_hex())
+                    if accent != "vesper" {
+                        assert text != emit_joined(a, vesper)
+                        assert !text.contains(vesper.palette.accent.base.to_hex())
+                    }
+                }
+            }
+        }
+    }
+}
+
+test "string and italic options change exactly the adapters that style syntax" {
+    let base = Theme.build(ThemeOptions {})?
+    let bright = Theme.build(ThemeOptions { string_style: .FgBright })?
+    let upright = Theme.build(ThemeOptions { italic_comments: false })?
+    for a in ADAPTERS {
+        let styles_strings = a == .Nvim || a == .Opencode || a == .Bat || a == .Zed || a == .Helix
+        // OpenCode themes have no font styles.
+        let styles_italics = styles_strings && a != .Opencode
+        assert (emit_joined(a, base) != emit_joined(a, bright)) == styles_strings
+        assert (emit_joined(a, base) != emit_joined(a, upright)) == styles_italics
+    }
 }
 
 test "theme options reach the generated files" {
