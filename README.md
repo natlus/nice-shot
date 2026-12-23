@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/logo.jpg" alt="nice-shot" width="600" />
+  <img src="assets/logo.png" alt="nice-shot" width="600" />
 </p>
 
 # nice-shot
