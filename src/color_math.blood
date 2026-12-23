@@ -59,6 +59,29 @@ pub fn Srgb.to_hex(c: Srgb) -> str {
     b.to_str() catch { std.Malformed { .. } => "#000000" }
 }
 
+/// Colors are lowercase `#rrggbb` strings in JSON.
+impl std.Json for Srgb {
+    fn to_json(x: Srgb, mut out: [u8], mut at: u64) {
+        std.Json.to_json(x.to_hex(), mut out, mut at)
+    }
+
+    fn from_json(bytes: [u8], mut at: u64) -> Srgb fails { std.json.Bad } {
+        Srgb.from_json_at(bytes, mut at, 0)?
+    }
+
+    fn from_json_at(bytes: [u8], mut at: u64, _depth: u64) -> Srgb fails { std.json.Bad } {
+        let start = at
+        let text = std.json.get_str(bytes, mut at)?
+        Srgb.parse_hex(text) catch {
+            ColorError.InvalidHex(_) => fail std.json.Bad { at: start, expected: "a #rrggbb color", found: .Str }
+        }
+    }
+
+    fn absent() -> Srgb fails { std.json.Bad } {
+        fail std.json.Bad { at: 0, expected: "a #rrggbb color", found: .Missing }
+    }
+}
+
 /// Format as `#rrggbb` with alpha hex `#rrggbbaa`.
 pub fn Srgb.to_hex_alpha(c: Srgb, alpha: u8) -> str {
     let b = std.bytes.Bytes.with_capacity(9)

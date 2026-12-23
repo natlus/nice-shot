@@ -1,0 +1,51 @@
+namespace nice_shot
+
+/// Hunk diff viewer theme (`extras/hunk/nice-shot.toml`).
+@derive(Copy)
+pub struct HunkAdapter {}
+
+impl ThemeAdapter for HunkAdapter {
+    fn info() -> AdapterInfo {
+        AdapterInfo {
+            id: "hunk"
+            name: "Hunk"
+            description: "Diff viewer theme"
+            tier: 2
+            format: .Toml
+        }
+    }
+
+    fn emit(theme: Theme) -> Vec<GeneratedFile> {
+        let p: view Palette = theme.palette
+        let b = ""
+        push_hash_header(mut b, p)
+        push_line(mut b, "")
+        push_line(mut b, "[themes.nice-shot]")
+        push_line(mut b, "label = \"Nice Shot\"")
+        push_line(mut b, "base = \"vesper\"")
+        push_line(mut b, "background = \"${p.bg.base.to_hex()}\"")
+        push_line(mut b, "panel = \"${p.bg.surface.to_hex()}\"")
+        push_line(mut b, "panelAlt = \"${p.bg.raised.to_hex()}\"")
+        push_line(mut b, "border = \"${p.bg.border.to_hex()}\"")
+        push_line(mut b, "accent = \"${p.accent.base.to_hex()}\"")
+        push_line(mut b, "accentMuted = \"${p.accent.subtle.to_hex()}\"")
+        push_line(mut b, "text = \"${p.fg.base.to_hex()}\"")
+        push_line(mut b, "muted = \"${p.fg.dim.to_hex()}\"")
+        push_line(mut b, "addedBg = \"${p.sem.diff_add_bg.to_hex()}\"")
+        push_line(mut b, "removedBg = \"${p.sem.diff_delete_bg.to_hex()}\"")
+        push_line(mut b, "addedContentBg = \"${theme.diff_add_content_bg.to_hex()}\"")
+        push_line(mut b, "removedContentBg = \"${theme.diff_delete_content_bg.to_hex()}\"")
+        push_line(mut b, "addedSignColor = \"${p.sem.success.to_hex()}\"")
+        push_line(mut b, "removedSignColor = \"${p.sem.error.to_hex()}\"")
+        push_line(mut b, "lineNumberFg = \"${p.fg.faint.to_hex()}\"")
+        push_line(mut b, "badgeAdded = \"${p.sem.success.to_hex()}\"")
+        push_line(mut b, "badgeRemoved = \"${p.sem.error.to_hex()}\"")
+        push_line(mut b, "badgeNeutral = \"${p.fg.dim.to_hex()}\"")
+        push_line(mut b, "fileNew = \"${p.sem.success.to_hex()}\"")
+        push_line(mut b, "fileDeleted = \"${p.sem.error.to_hex()}\"")
+        push_line(mut b, "fileModified = \"${p.sem.info.to_hex()}\"")
+        push_line(mut b, "fileUntracked = \"${p.fg.comment.to_hex()}\"")
+
+        [GeneratedFile { path: "extras/hunk/nice-shot.toml", content: move b }]
+    }
+}

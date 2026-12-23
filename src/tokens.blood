@@ -1,16 +1,18 @@
 namespace nice_shot
 
 /// String highlighting strategy for A/B testing across real codebases.
-@derive(Eq, Copy, Show)
+@derive(Eq, Copy, Show, std.Json)
 pub enum StringStyle {
     /// Option 1 (default): muted accent (`accent.muted`)
+    @std.Json(rename: "accent-muted")
     AccentMuted
     /// Option 2 (A/B test): bright neutral (`fg.bright`)
+    @std.Json(rename: "fg-bright")
     FgBright
 }
 
 /// Configurable generation options for `nice-shot`.
-@derive(Eq, Show)
+@derive(Eq, Show, std.Json)
 pub struct ThemeOptions {
     pub accent: str = DEFAULT_ACCENT_NAME
     pub string_style: StringStyle = .AccentMuted
@@ -19,7 +21,7 @@ pub struct ThemeOptions {
 }
 
 /// A resolved foreground/background/typography style.
-@derive(Eq, Copy, Show)
+@derive(Eq, Copy, Show, std.Json)
 pub struct Style {
     pub fg: Option<Srgb> = .None
     pub bg: Option<Srgb> = .None
@@ -47,7 +49,7 @@ pub fn Style.fg_bg(fg: Srgb, bg: Srgb) -> Style {
 }
 
 /// Single-source-of-truth semantic token map shared across all tool generators.
-@derive(Eq, Show)
+@derive(Eq, Show, std.Json)
 pub struct SemanticTokens {
     // Syntax tiers (DESIGN.md)
     pub comment: Style
@@ -55,6 +57,7 @@ pub struct SemanticTokens {
     pub operator: Style
     pub keyword: Style
     pub builtin: Style
+    @std.Json(rename: "namespace")
     pub namespace_tok: Style
     pub variable: Style
     pub property: Style
@@ -64,6 +67,7 @@ pub struct SemanticTokens {
     pub boolean: Style
     pub function: Style
     pub method: Style
+    @std.Json(rename: "type")
     pub type_tok: Style
     pub tag: Style
     pub string: Style
@@ -113,12 +117,15 @@ pub fn StringStyle.as_str(s: StringStyle) -> str {
     }
 }
 
-pub fn SemanticTokens.from_palette(p: Palette, opts: ThemeOptions) -> SemanticTokens {
-    let string_color = match opts.string_style {
+/// The palette color this strategy gives to strings.
+pub fn StringStyle.color(s: StringStyle, p: Palette) -> Srgb {
+    match s {
         .AccentMuted => p.accent.muted
         .FgBright => p.fg.bright
     }
+}
 
+pub fn SemanticTokens.from_palette(p: Palette, opts: ThemeOptions) -> SemanticTokens {
     SemanticTokens {
         comment:       Style { fg: .Some(p.fg.comment), italic: opts.italic_comments }
         punctuation:   Style.fg(p.fg.dim)
@@ -136,7 +143,7 @@ pub fn SemanticTokens.from_palette(p: Palette, opts: ThemeOptions) -> SemanticTo
         method:        Style.fg(p.accent.base)
         type_tok:      Style.fg(p.accent.base)
         tag:           Style.fg(p.accent.base)
-        string:        Style.fg(string_color)
+        string:        Style.fg(opts.string_style.color(p))
         escape:        Style.fg(p.accent.base)
         regex:         Style.fg(p.accent.muted)
         attribute:     Style.fg(p.fg.muted)

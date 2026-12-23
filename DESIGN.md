@@ -62,6 +62,18 @@ Using [Blood](https://blood-lang.org/) (`https://github.com/anomalyco/blood`) fo
 - Use property-based tests (`std.Tape`) to verify contrast invariants across arbitrary swapped accent colors, and `MemFs` effects for testing file generation.
 - Commit generated outputs (`colors/`, `lua/nice-shot/`, `extras/`) so Neovim (`lazy.nvim`) and other tools can consume them directly without needing Blood installed.
 
+## Adapter API
+
+`Theme.build(options)` resolves everything once: palette, semantic tokens, 100–900 tonal scales, string color, and diff tints. Adapters turn that `Theme` into files and do no color math or I/O. Each adapter keeps its tool's own vocabulary (highlight groups, `$hue` references, TextMate scopes); there is deliberately no shared UI/syntax model above the semantic tokens.
+
+**Built-in adapter (Blood):**
+1. Add `src/adapters/<tool>.blood` with a type implementing `ThemeAdapter` (`info()` and `emit(theme)`).
+2. Register it in `src/adapters/registry.blood`: an `Adapter` variant, an `ADAPTERS` entry, and one arm in each `match`.
+
+`--target`, `nice-shot targets`, and the generic adapter tests pick it up from there.
+
+**External adapter (any language):** read `nice-shot export [--accent ...] [--strings ...]`, which prints the resolved theme as JSON. `schema_version` is bumped when a field is renamed, removed, or changes meaning; new fields may appear without a bump.
+
 ## Target Tooling (Priority Order)
 
 ### Tier 1 (Daily Drivers)

@@ -1,0 +1,44 @@
+namespace nice_shot
+
+/// Syntax of the files an adapter emits.
+@derive(Eq, Copy, Show)
+pub enum OutputFormat {
+    Json
+    Toml
+    Yaml
+    Xml
+    Lua
+    Plain
+}
+
+pub fn OutputFormat.as_str(f: OutputFormat) -> str {
+    match f {
+        .Json => "json"
+        .Toml => "toml"
+        .Yaml => "yaml"
+        .Xml => "xml"
+        .Lua => "lua"
+        .Plain => "plain"
+    }
+}
+
+/// Static description of an adapter. `id` and `aliases` are the names `--target` accepts.
+@derive(Eq, Show)
+pub struct AdapterInfo {
+    pub id: str
+    pub name: str
+    pub aliases: Vec<str> = []
+    pub description: str
+    /// Priority tier from DESIGN.md (1 = daily driver).
+    pub tier: u8
+    pub format: OutputFormat
+}
+
+/// Turns a resolved theme into the files one tool needs. Implementations do no I/O.
+///
+/// The boundary is resolved semantic colors in, files out: each adapter owns its tool's own
+/// vocabulary (highlight groups, scopes, hue references).
+pub trait ThemeAdapter {
+    fn info() -> AdapterInfo
+    fn emit(theme: Theme) -> Vec<GeneratedFile>
+}
