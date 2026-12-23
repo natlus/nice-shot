@@ -32,6 +32,7 @@ impl ThemeAdapter for OpencodeAdapter {
 
     fn emit(theme: Theme) -> Vec<GeneratedFile> {
         let p: view Palette = theme.palette
+        let toks: view SemanticTokens = theme.tokens
         let b = ""
         push_line(mut b, "{")
         push_line(mut b, "  \"$$schema\": \"https://opencode.ai/theme.json\",")
@@ -156,15 +157,15 @@ impl ThemeAdapter for OpencodeAdapter {
         push_line(mut b, "      }")
         push_line(mut b, "    },")
         push_line(mut b, "    \"syntax\": {")
-        push_line(mut b, "      \"comment\": \"${p.fg.comment.to_hex()}\",")
-        push_line(mut b, "      \"keyword\": \"${p.fg.muted.to_hex()}\",")
-        push_line(mut b, "      \"function\": \"${p.accent.base.to_hex()}\",")
-        push_line(mut b, "      \"variable\": \"${p.fg.base.to_hex()}\",")
-        push_line(mut b, "      \"string\": \"${theme.string_color.to_hex()}\",")
-        push_line(mut b, "      \"number\": \"${p.fg.bright.to_hex()}\",")
-        push_line(mut b, "      \"type\": \"${p.accent.base.to_hex()}\",")
-        push_line(mut b, "      \"operator\": \"${p.fg.dim.to_hex()}\",")
-        push_line(mut b, "      \"punctuation\": \"${p.fg.dim.to_hex()}\"")
+        push_line(mut b, "      \"comment\": \"${toks.comment.fg_hex(p.fg.comment)}\",")
+        push_line(mut b, "      \"keyword\": \"${toks.keyword.fg_hex(p.fg.muted)}\",")
+        push_line(mut b, "      \"function\": \"${toks.function.fg_hex(p.accent.base)}\",")
+        push_line(mut b, "      \"variable\": \"${toks.variable.fg_hex(p.fg.base)}\",")
+        push_line(mut b, "      \"string\": \"${toks.string.fg_hex(p.accent.muted)}\",")
+        push_line(mut b, "      \"number\": \"${toks.number.fg_hex(p.fg.bright)}\",")
+        push_line(mut b, "      \"type\": \"${toks.type_tok.fg_hex(p.accent.base)}\",")
+        push_line(mut b, "      \"operator\": \"${toks.operator.fg_hex(p.fg.dim)}\",")
+        push_line(mut b, "      \"punctuation\": \"${toks.punctuation.fg_hex(p.fg.dim)}\"")
         push_line(mut b, "    },")
         push_line(mut b, "    \"markdown\": {")
         push_line(mut b, "      \"text\": \"$$hue.neutral.200\",")

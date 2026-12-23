@@ -76,11 +76,63 @@ test "adapter names resolve and never collide" {
     assert all.len() == ADAPTERS.len()
 }
 
-test "adapters write to distinct paths" {
+test "adapters write to distinct pinned paths" {
+    let files = generate_files(ADAPTERS, Theme.build(ThemeOptions {})?)
+    let expected = [
+        "colors/nice-shot.lua"
+        "lua/nice-shot/palette.lua"
+        "lua/nice-shot/groups.lua"
+        "lua/nice-shot/init.lua"
+        "extras/opencode/nice-shot.json"
+        "extras/rex/nice-shot"
+        "extras/hunk/nice-shot.toml"
+        "extras/lazygit/nice-shot.yml"
+        "extras/atuin/nice-shot.toml"
+        "extras/bat/NiceShot.tmTheme"
+    ]
+    assert files.len() == expected.len()
     let paths: Set<str> = Set.new()
-    for f in generate_files(ADAPTERS, Theme.build(ThemeOptions {})?) {
-        assert paths.insert(f.path.clone())
+    for i in 0..files.len() {
+        assert files[i].path == expected[i]
+        assert paths.insert(files[i].path.clone())
     }
+}
+
+priv fn assert_scale_monotonic(sc: ToneScale9) {
+    let steps = [sc.s100, sc.s200, sc.s300, sc.s400, sc.s500, sc.s600, sc.s700, sc.s800, sc.s900]
+    for i in 0..8 {
+        assert steps[i].to_oklch().l > steps[i + 1].to_oklch().l
+    }
+}
+
+test "tonal scales decrease monotonically from 100 to 900 across presets and custom accents" {
+    for pr in ACCENT_PRESETS {
+        let theme = Theme.build(ThemeOptions { accent: pr.name.clone() })?
+        assert_scale_monotonic(theme.scales.gray)
+        assert_scale_monotonic(theme.scales.brand)
+        assert_scale_monotonic(theme.scales.blue)
+        assert_scale_monotonic(theme.scales.green)
+        assert_scale_monotonic(theme.scales.amber)
+        assert_scale_monotonic(theme.scales.red)
+    }
+    for custom in ["#336699", "#ffee00", "#ff0088", "#112233", "#eeeeee"] {
+        let theme = Theme.build(ThemeOptions { accent: custom.clone() })?
+        assert_scale_monotonic(theme.scales.gray)
+        assert_scale_monotonic(theme.scales.brand)
+        assert_scale_monotonic(theme.scales.blue)
+        assert_scale_monotonic(theme.scales.green)
+        assert_scale_monotonic(theme.scales.amber)
+        assert_scale_monotonic(theme.scales.red)
+    }
+}
+
+test "Srgb JSON decoding strictly requires #rrggbb" {
+    assert std.json.decode<Srgb>("\"#ffc799\"")? == Srgb.new(0xff, 0xc7, 0x99)
+    assert (try std.json.decode<Srgb>("\"#abc\"")).is_err()
+    assert (try std.json.decode<Srgb>("\"ffc799\"")).is_err()
+    assert (try std.json.decode<Srgb>("\" #ffc799 \"")).is_err()
+    assert (try std.json.decode<Srgb>("\"#ffc799ff\"")).is_err()
+    assert (try std.json.decode<Srgb>("\"#zzzzzz\"")).is_err()
 }
 
 test "adapters map theme colors to the right keys" {
@@ -148,6 +200,6 @@ test "export payload is versioned JSON that round-trips" {
     assert root.field("options")?.field("string_style")?.as_str()? == "fg-bright"
     assert root.field("surfaces")?.field("base")?.as_str()? == "#101010"
     assert root.field("tokens")?.field("type")?.field("fg")?.as_str()? == theme.palette.accent.base.to_hex()
+    assert root.field("tokens")?.field("string")?.field("fg")?.as_str()? == "#f2f2f2"
     assert root.field("scales")?.field("gray")?.field("900")?.as_str()? == "#101010"
-    assert root.field("string_color")?.as_str()? == "#f2f2f2"
 }

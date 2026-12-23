@@ -48,6 +48,21 @@ pub fn Style.fg_bg(fg: Srgb, bg: Srgb) -> Style {
     Style { fg: .Some(fg), bg: .Some(bg) }
 }
 
+pub fn Style.fg_hex(s: Style, fallback: Srgb) -> str {
+    match s.fg {
+        .Some(c) => c.to_hex()
+        .None => fallback.to_hex()
+    }
+}
+
+pub fn Style.font_style(s: Style) -> Option<str> {
+    if s.bold && s.italic { return .Some("bold italic") }
+    if s.bold { return .Some("bold") }
+    if s.italic { return .Some("italic") }
+    if s.underline { return .Some("underline") }
+    .None
+}
+
 /// Single-source-of-truth semantic token map shared across all tool generators.
 @derive(Eq, Show, std.Json)
 pub struct SemanticTokens {

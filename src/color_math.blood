@@ -72,8 +72,17 @@ impl std.Json for Srgb {
     fn from_json_at(bytes: [u8], mut at: u64, _depth: u64) -> Srgb fails { std.json.Bad } {
         let start = at
         let text = std.json.get_str(bytes, mut at)?
-        Srgb.parse_hex(text) catch {
-            ColorError.InvalidHex(_) => fail std.json.Bad { at: start, expected: "a #rrggbb color", found: .Str }
+        let tb = std.bytes.of_str(text)
+        if tb.len() != 7 || tb[0] != '#' {
+            fail std.json.Bad { at: start, expected: "a #rrggbb color", found: .Str }
+        }
+        let .Some(packed) = color.parse_hex(tb) else {
+            fail std.json.Bad { at: start, expected: "a #rrggbb color", found: .Str }
+        }
+        Srgb {
+            r: ((packed >> 24) & 0xFFu32).to_u8()
+            g: ((packed >> 16) & 0xFFu32).to_u8()
+            b: ((packed >> 8) & 0xFFu32).to_u8()
         }
     }
 

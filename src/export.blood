@@ -17,7 +17,6 @@ pub struct ThemeExport {
     pub ansi: AnsiPalette
     pub tokens: SemanticTokens
     pub scales: ToneScales
-    pub string_color: Srgb
     pub diff_add_content_bg: Srgb
     pub diff_delete_content_bg: Srgb
 }
@@ -34,7 +33,6 @@ pub fn ThemeExport.from_theme(theme: Theme) -> ThemeExport {
         ansi: theme.palette.ansi
         tokens: theme.tokens.clone()
         scales: theme.scales.clone()
-        string_color: theme.string_color
         diff_add_content_bg: theme.diff_add_content_bg
         diff_delete_content_bg: theme.diff_delete_content_bg
     }
