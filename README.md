@@ -6,7 +6,7 @@
 
 > Syntax right on target.
 
-A monochromatic, high-legibility minimalist dark theme on `#101010` with a single swappable accent color derived in OKLCH. Built as a single source of truth in [Blood](https://blood-lang.org/) that generates cohesive theme files across Neovim, OpenCode, Rex, Hunk, Lazygit, Atuin, and Bat.
+A monochromatic, high-legibility minimalist dark theme on `#101010` with a single swappable accent color derived in OKLCH. Built in [Blood](https://blood-lang.org/) so one palette generates themes for all supported adapters.
 
 ## Goal
 
@@ -15,11 +15,19 @@ A monochromatic, high-legibility minimalist dark theme on `#101010` with a singl
 - **Transparency-safe & scannable** — Strictly achromatic neutrals with lifted dark text tiers for transparent editors/terminals, plus muted semantic exceptions for diagnostics, diffs, and ANSI slots.
 - **Single source of truth** — Generated outputs (`colors/`, `lua/nice-shot/`, `extras/`) are committed to the repo so you can install the theme without installing Blood.
 
+## Supported Adapters
+
+- **Neovim** — `colors/nice-shot.lua`, `lua/nice-shot/`
+- **OpenCode** — `extras/opencode/nice-shot.json`
+- **Rex** — `extras/rex/nice-shot`
+- **Hunk** — `extras/hunk/nice-shot.toml`
+- **Lazygit** — `extras/lazygit/nice-shot.yml`
+- **Atuin** — `extras/atuin/nice-shot.toml`
+- **Bat** — `extras/bat/NiceShot.tmTheme`
+
 ## Usage
 
-### Using the Pre-Generated Themes
-
-**Neovim (`lazy.nvim`):**
+### Neovim (`lazy.nvim`)
 
 ```lua
 {
@@ -35,15 +43,6 @@ A monochromatic, high-legibility minimalist dark theme on `#101010` with a singl
   end,
 }
 ```
-
-**Other tools (`extras/`):**
-
-- OpenCode: `extras/opencode/nice-shot.json`
-- Rex: `extras/rex/nice-shot`
-- Hunk: `extras/hunk/nice-shot.toml`
-- Lazygit: `extras/lazygit/nice-shot.yml`
-- Atuin: `extras/atuin/nice-shot.toml`
-- Bat: `extras/bat/NiceShot.tmTheme`
 
 ### Generator Commands (Requires [Blood](https://github.com/anomalyco/blood))
 
