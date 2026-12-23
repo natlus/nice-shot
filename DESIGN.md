@@ -53,7 +53,7 @@ Derived in OKLCH from the accent seed:
 - Constants / Numbers / Booleans → `fg.bright`
 - Functions / Methods / Types / Tags (including `@lsp.*` semantic tokens!) → `accent.base`
 - Strings → **Start with Option 1 (`accent.muted`)**
-  - **REMINDER:** Once the generator is working, **A/B test Option 1 (`accent.muted`) vs. Option 2 (`fg.bright`)** for strings across real codebases!
+  - **REMINDER:** Once the generator is working, **A/B test Option 1 (`accent.muted`) vs. Option 2 (`fg.bright`)** for strings across real codebases! Use `:NiceShotToggleStrings` to compare them live.
 
 ## Implementation Choice: Blood
 
@@ -88,7 +88,9 @@ Using [Blood](https://blood-lang.org/) (`https://github.com/anomalyco/blood`) fo
 7. **Bat** — `extras/bat/NiceShot.tmTheme`
 
 ### Tier 3 (Optional)
-8. **Ghostty**, **Zed**, **Helix** — secondary ports if desired.
+8. **Ghostty** — `extras/ghostty/nice-shot`
+9. **Zed** — `extras/zed/nice-shot.json`
+10. **Helix** — `extras/helix/nice-shot.toml`
 
 ## Roadmap
 

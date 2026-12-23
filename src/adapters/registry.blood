@@ -11,10 +11,13 @@ pub enum Adapter {
     Lazygit
     Atuin
     Bat
+    Ghostty
+    Zed
+    Helix
 }
 
 /// Registered adapters in listing and generation order.
-pub const ADAPTERS: [Adapter; 7] = [.Nvim, .Opencode, .Rex, .Hunk, .Lazygit, .Atuin, .Bat]
+pub const ADAPTERS: [Adapter; 10] = [.Nvim, .Opencode, .Rex, .Hunk, .Lazygit, .Atuin, .Bat, .Ghostty, .Zed, .Helix]
 
 pub fn Adapter.info(a: Adapter) -> AdapterInfo {
     match a {
@@ -25,6 +28,9 @@ pub fn Adapter.info(a: Adapter) -> AdapterInfo {
         .Lazygit => LazygitAdapter.info()
         .Atuin => AtuinAdapter.info()
         .Bat => BatAdapter.info()
+        .Ghostty => GhosttyAdapter.info()
+        .Zed => ZedAdapter.info()
+        .Helix => HelixAdapter.info()
     }
 }
 
@@ -37,6 +43,9 @@ pub fn Adapter.emit(a: Adapter, theme: Theme) -> Vec<GeneratedFile> {
         .Lazygit => LazygitAdapter.emit(theme)
         .Atuin => AtuinAdapter.emit(theme)
         .Bat => BatAdapter.emit(theme)
+        .Ghostty => GhosttyAdapter.emit(theme)
+        .Zed => ZedAdapter.emit(theme)
+        .Helix => HelixAdapter.emit(theme)
     }
 }
 

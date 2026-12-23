@@ -46,6 +46,8 @@ return {
     diff_delete_bg = "#2c1c1c",
     diff_change_bg = "#1e2125",
     diff_text_bg = "#2a2f36",
+    diff_add_content_bg = "#2b332c",
+    diff_delete_content_bg = "#402525",
   },
   ansi = {
     [0] = "#161616",

@@ -1,0 +1,162 @@
+namespace nice_shot
+
+/// Push one Helix scope as an inline table.
+priv fn push_helix(mut b: str, scope: str, style: Style) {
+    let parts: Vec<str> = []
+    if style.fg is .Some(fg) { parts.push("fg = \"${fg.to_hex()}\"") }
+    if style.bg is .Some(bg) { parts.push("bg = \"${bg.to_hex()}\"") }
+    if style.underline { parts.push("underline = { style = \"line\" }") }
+    let modifiers: Vec<str> = []
+    if style.bold { modifiers.push("\"bold\"") }
+    if style.italic { modifiers.push("\"italic\"") }
+    if style.strikethrough { modifiers.push("\"crossed_out\"") }
+    if !modifiers.is_empty() { parts.push("modifiers = [${std.text.join(modifiers, ", ")}]") }
+    push_line(mut b, "\"$scope\" = { ${std.text.join(parts, ", ")} }")
+}
+
+/// Push a diagnostic scope drawn as a colored curly underline.
+priv fn push_helix_curl(mut b: str, scope: str, c: Srgb) {
+    push_line(mut b, "\"$scope\" = { underline = { color = \"${c.to_hex()}\", style = \"curl\" } }")
+}
+
+/// Helix editor theme (`extras/helix/nice-shot.toml`).
+@derive(Copy)
+pub struct HelixAdapter {}
+
+impl ThemeAdapter for HelixAdapter {
+    fn info() -> AdapterInfo {
+        AdapterInfo {
+            id: "helix"
+            name: "Helix"
+            aliases: ["hx"]
+            description: "Editor theme with syntax, markup, and UI scopes"
+            tier: 3
+            format: .Toml
+        }
+    }
+
+    fn emit(theme: Theme) -> Vec<GeneratedFile> {
+        let p: view Palette = theme.palette
+        let toks: view SemanticTokens = theme.tokens
+        let b = ""
+        push_hash_header(mut b, p)
+
+        push_line(mut b, "")
+        push_line(mut b, "# Syntax")
+        push_helix(mut b, "attribute", toks.attribute)
+        push_helix(mut b, "type", toks.type_tok)
+        push_helix(mut b, "type.enum.variant", toks.constant)
+        push_helix(mut b, "constructor", toks.type_tok)
+        push_helix(mut b, "constant", toks.constant)
+        push_helix(mut b, "constant.numeric", toks.number)
+        push_helix(mut b, "constant.builtin.boolean", toks.boolean)
+        push_helix(mut b, "constant.character", toks.string)
+        push_helix(mut b, "constant.character.escape", toks.escape)
+        push_helix(mut b, "string", toks.string)
+        push_helix(mut b, "string.regexp", toks.regex)
+        push_helix(mut b, "string.special", toks.escape)
+        push_helix(mut b, "comment", toks.comment)
+        push_helix(mut b, "variable", toks.variable)
+        push_helix(mut b, "variable.builtin", toks.builtin)
+        push_helix(mut b, "variable.parameter", toks.parameter)
+        push_helix(mut b, "variable.other.member", toks.property)
+        push_helix(mut b, "punctuation", toks.punctuation)
+        push_helix(mut b, "punctuation.special", toks.builtin)
+        push_helix(mut b, "keyword", toks.keyword)
+        push_helix(mut b, "keyword.directive", toks.builtin)
+        push_helix(mut b, "operator", toks.operator)
+        push_helix(mut b, "function", toks.function)
+        push_helix(mut b, "function.method", toks.method)
+        push_helix(mut b, "tag", toks.tag)
+        push_helix(mut b, "namespace", toks.namespace_tok)
+        push_helix(mut b, "label", Style.fg(p.fg.dim))
+        push_helix(mut b, "special", Style.fg(p.accent.base))
+        push_helix(mut b, "embedded", Style.fg(p.fg.base))
+        push_helix(mut b, "string.special.url", Style { fg: .Some(p.sem.info), underline: true })
+
+        push_line(mut b, "")
+        push_line(mut b, "# Markup and diffs")
+        push_helix(mut b, "markup.heading", toks.heading)
+        push_helix(mut b, "markup.heading.marker", Style.fg(p.fg.dim))
+        push_helix(mut b, "markup.list", Style.fg(p.fg.dim))
+        push_helix(mut b, "markup.list.checked", Style.fg(p.sem.success))
+        push_helix(mut b, "markup.bold", Style.fg_bold(p.fg.bright))
+        push_helix(mut b, "markup.italic", Style.fg_italic(p.fg.base))
+        push_helix(mut b, "markup.strikethrough", Style { fg: .Some(p.fg.dim), strikethrough: true })
+        push_helix(mut b, "markup.link.url", Style { fg: .Some(p.sem.info), underline: true })
+        push_helix(mut b, "markup.link.label", Style.fg(p.accent.base))
+        push_helix(mut b, "markup.link.text", Style.fg(p.accent.base))
+        push_helix(mut b, "markup.quote", Style { fg: .Some(p.fg.muted), italic: theme.options.italic_comments })
+        push_helix(mut b, "markup.raw.inline", Style.fg(p.accent.muted))
+        push_helix(mut b, "markup.raw.block", Style.fg(p.fg.base))
+        push_helix(mut b, "diff.plus", Style.fg(p.sem.success))
+        push_helix(mut b, "diff.minus", Style.fg(p.sem.error))
+        push_helix(mut b, "diff.delta", Style.fg(p.sem.info))
+        push_helix(mut b, "diff.delta.moved", Style.fg(p.accent.muted))
+        push_helix(mut b, "diff.delta.conflict", Style.fg(p.sem.warning))
+
+        push_line(mut b, "")
+        push_line(mut b, "# Interface")
+        push_helix(mut b, "ui.background", Style.fg_bg(p.fg.base, p.bg.base))
+        push_helix(mut b, "ui.background.separator", Style.fg(p.bg.border))
+        push_helix(mut b, "ui.cursor", Style.fg_bg(p.bg.base, p.fg.dim))
+        push_helix(mut b, "ui.cursor.primary", Style.fg_bg(toks.cursor_fg, toks.cursor_bg))
+        push_helix(mut b, "ui.cursor.match", Style { fg: .Some(p.accent.base), bg: .Some(p.bg.selection), bold: true })
+        push_helix(mut b, "ui.debug.breakpoint", Style.fg(p.sem.error))
+        push_helix(mut b, "ui.debug.active", Style.fg(p.sem.warning))
+        push_helix(mut b, "ui.gutter", Style.fg_bg(p.fg.faint, p.bg.base))
+        push_helix(mut b, "ui.gutter.selected", Style { bg: .Some(p.bg.surface) })
+        push_helix(mut b, "ui.linenr", Style.fg(toks.line_nr))
+        push_helix(mut b, "ui.linenr.selected", Style.fg_bold(toks.cursor_line_nr))
+        push_helix(mut b, "ui.statusline", Style.fg_bg(p.fg.muted, p.bg.recessed))
+        push_helix(mut b, "ui.statusline.inactive", Style.fg_bg(p.fg.faint, p.bg.recessed))
+        push_helix(mut b, "ui.statusline.normal", Style { fg: .Some(p.accent.base), bg: .Some(p.bg.recessed), bold: true })
+        push_helix(mut b, "ui.statusline.insert", Style { fg: .Some(p.sem.success), bg: .Some(p.bg.recessed), bold: true })
+        push_helix(mut b, "ui.statusline.select", Style { fg: .Some(p.fg.bright), bg: .Some(p.bg.recessed), bold: true })
+        push_helix(mut b, "ui.statusline.separator", Style.fg(p.bg.border))
+        push_helix(mut b, "ui.bufferline", Style.fg_bg(p.fg.muted, p.bg.recessed))
+        push_helix(mut b, "ui.bufferline.active", Style { fg: .Some(p.fg.bright), bg: .Some(p.bg.raised), bold: true })
+        push_helix(mut b, "ui.bufferline.background", Style { bg: .Some(p.bg.recessed) })
+        push_helix(mut b, "ui.popup", Style.fg_bg(p.fg.base, p.bg.surface))
+        push_helix(mut b, "ui.popup.info", Style.fg_bg(p.fg.base, p.bg.surface))
+        push_helix(mut b, "ui.picker.header", Style.fg(p.fg.dim))
+        push_helix(mut b, "ui.picker.header.column.active", Style.fg_bold(p.accent.base))
+        push_helix(mut b, "ui.window", Style.fg(p.bg.border))
+        push_helix(mut b, "ui.help", Style.fg_bg(p.fg.base, p.bg.surface))
+        push_helix(mut b, "ui.text", Style.fg(p.fg.base))
+        push_helix(mut b, "ui.text.focus", Style { fg: .Some(p.fg.bright), bg: .Some(p.bg.raised), bold: true })
+        push_helix(mut b, "ui.text.inactive", Style.fg(p.fg.comment))
+        push_helix(mut b, "ui.text.info", Style.fg(p.fg.base))
+        push_helix(mut b, "ui.text.directory", Style.fg_bold(p.fg.muted))
+        push_helix(mut b, "ui.virtual.ruler", Style { bg: .Some(p.bg.surface) })
+        push_helix(mut b, "ui.virtual.whitespace", Style.fg(p.bg.border))
+        push_helix(mut b, "ui.virtual.indent-guide", Style.fg(toks.indent_guide))
+        push_helix(mut b, "ui.virtual.inlay-hint", Style { fg: .Some(p.fg.faint), italic: theme.options.italic_comments })
+        push_helix(mut b, "ui.virtual.wrap", Style.fg(p.fg.faint))
+        push_helix(mut b, "ui.virtual.jump-label", Style { fg: .Some(p.accent.fg), bg: .Some(p.accent.base), bold: true })
+        push_helix(mut b, "ui.menu", Style.fg_bg(p.fg.base, p.bg.surface))
+        push_helix(mut b, "ui.menu.selected", Style { fg: .Some(p.fg.bright), bg: .Some(p.bg.raised), bold: true })
+        push_helix(mut b, "ui.menu.scroll", Style.fg_bg(p.bg.border, p.bg.surface))
+        push_helix(mut b, "ui.selection", Style { bg: .Some(p.bg.border) })
+        push_helix(mut b, "ui.selection.primary", Style { bg: .Some(p.bg.selection) })
+        push_helix(mut b, "ui.highlight", Style { bg: .Some(p.bg.raised) })
+        push_helix(mut b, "ui.cursorline.primary", Style { bg: .Some(p.bg.surface) })
+        push_helix(mut b, "ui.cursorcolumn.primary", Style { bg: .Some(p.bg.surface) })
+        push_helix(mut b, "tabstop", Style { bg: .Some(p.bg.selection) })
+
+        push_line(mut b, "")
+        push_line(mut b, "# Diagnostics")
+        push_helix(mut b, "error", Style.fg(p.sem.error))
+        push_helix(mut b, "warning", Style.fg(p.sem.warning))
+        push_helix(mut b, "info", Style.fg(p.sem.info))
+        push_helix(mut b, "hint", Style.fg(p.fg.muted))
+        push_helix_curl(mut b, "diagnostic.error", p.sem.error)
+        push_helix_curl(mut b, "diagnostic.warning", p.sem.warning)
+        push_helix_curl(mut b, "diagnostic.info", p.sem.info)
+        push_helix_curl(mut b, "diagnostic.hint", p.fg.muted)
+        push_helix(mut b, "diagnostic.unnecessary", Style.fg(p.fg.comment))
+        push_helix(mut b, "diagnostic.deprecated", Style { strikethrough: true })
+
+        [GeneratedFile { path: "extras/helix/nice-shot.toml", content: move b }]
+    }
+}

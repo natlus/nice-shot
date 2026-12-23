@@ -1,0 +1,33 @@
+namespace nice_shot
+
+/// Ghostty terminal theme (`extras/ghostty/nice-shot`).
+@derive(Copy)
+pub struct GhosttyAdapter {}
+
+impl ThemeAdapter for GhosttyAdapter {
+    fn info() -> AdapterInfo {
+        AdapterInfo {
+            id: "ghostty"
+            name: "Ghostty"
+            description: "Terminal colors with split and search highlights"
+            tier: 3
+            format: .Plain
+        }
+    }
+
+    fn emit(theme: Theme) -> Vec<GeneratedFile> {
+        let p: view Palette = theme.palette
+        let toks: view SemanticTokens = theme.tokens
+        let b = ""
+        push_hash_header(mut b, p)
+        push_terminal_colors(mut b, p)
+        push_line(mut b, "cursor-text = ${toks.cursor_fg.to_hex()}")
+        push_line(mut b, "split-divider-color = ${toks.inactive_border.to_hex()}")
+        push_line(mut b, "search-foreground = ${toks.match_fg.to_hex()}")
+        push_line(mut b, "search-background = ${toks.match_bg.to_hex()}")
+        push_line(mut b, "search-selected-foreground = ${toks.inc_search_fg.to_hex()}")
+        push_line(mut b, "search-selected-background = ${toks.inc_search_bg.to_hex()}")
+
+        [GeneratedFile { path: "extras/ghostty/nice-shot", content: move b }]
+    }
+}

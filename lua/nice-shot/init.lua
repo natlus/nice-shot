@@ -19,6 +19,32 @@ function M.palette()
   return require("nice-shot.palette")
 end
 
+-- Flip an option for this session and reapply the theme through :colorscheme, so ColorScheme
+-- autocmds (statuslines, plugins) refresh too.
+function M.toggle(option)
+  if option == "string_style" then
+    M.config.string_style = M.config.string_style == "accent-muted" and "fg-bright" or "accent-muted"
+  elseif option == "italic_comments" or option == "transparent" then
+    M.config[option] = not M.config[option]
+  else
+    error("nice-shot: unknown toggle '" .. tostring(option) .. "'")
+  end
+  vim.cmd.colorscheme("nice-shot")
+  vim.notify(("nice-shot: %s = %s"):format(option, tostring(M.config[option])))
+end
+
+local function create_commands()
+  for name, option in pairs({
+    NiceShotToggleStrings = "string_style",
+    NiceShotToggleItalics = "italic_comments",
+    NiceShotToggleTransparency = "transparent",
+  }) do
+    vim.api.nvim_create_user_command(name, function()
+      M.toggle(option)
+    end, { desc = "nice-shot: toggle " .. option, force = true })
+  end
+end
+
 function M.load(opts)
   if opts then
     M.setup(opts)
@@ -45,6 +71,8 @@ function M.load(opts)
   for i = 0, 15 do
     vim.g["terminal_color_" .. i] = p.ansi[i]
   end
+
+  create_commands()
 end
 
 return M
