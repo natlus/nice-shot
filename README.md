@@ -50,10 +50,17 @@ A monochromatic, high-legibility minimalist dark theme on `#101010` with a singl
 # List built-in accent presets (vesper, amber, sage, mint, ice, lavender, rose, coral, mono)
 blood run -- presets
 
+# List registered adapters, formats, and output paths
+blood run -- targets
+
 # Inspect resolved colors and WCAG contrast ratios for an accent
 blood run -- inspect
 blood run -- inspect --accent ice
 blood run -- inspect --accent "#88c0d0"
+
+# Export the resolved theme as versioned JSON (for external adapters)
+blood run -- export
+blood run -- export --accent ice --strings fg-bright
 
 # Regenerate all targets with the default accent (vesper)
 blood run -- generate
