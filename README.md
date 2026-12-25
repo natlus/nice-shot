@@ -28,6 +28,15 @@ A monochromatic, high-legibility minimalist dark theme on `#101010` with a singl
 - **Zed** — `extras/zed/nice-shot.json`
 - **Helix** — `extras/helix/nice-shot.toml`
 - **CSS** — `extras/css/nice-shot.css`
+- **fzf** — `extras/fzf/nice-shot.sh`
+- **git-delta** — `extras/delta/nice-shot.gitconfig`
+- **Starship** — `extras/starship/nice-shot.toml`
+- **Yazi** — `extras/yazi/nice-shot.toml`
+- **btop** — `extras/btop/nice-shot.theme`
+- **eza** — `extras/eza/nice-shot.yml`
+- **vivid (`LS_COLORS`)** — `extras/vivid/nice-shot.yml`
+- **fish** — `extras/fish/nice-shot.theme`
+- **zsh-syntax-highlighting** — `extras/zsh/nice-shot.zsh`
 
 ## Palette
 
@@ -115,6 +124,15 @@ Clone the repo, then copy or symlink the file for your tool. Paths assume the de
 | Ghostty (1.3+) | `~/.config/ghostty/themes/nice-shot` | Set `theme = nice-shot` in the Ghostty config |
 | Zed | `~/.config/zed/themes/nice-shot.json` | Pick `Nice Shot` in the theme selector |
 | Helix | `~/.config/helix/themes/nice-shot.toml` | Set `theme = "nice-shot"` in `config.toml` |
+| fzf | Anywhere | `source` it from `.bashrc`, `.zshrc`, or `config.fish` |
+| git-delta | Anywhere | Install the Bat theme, then in `.gitconfig` set `path` under `[include]` and `features = nice-shot` under `[delta]` |
+| Starship | Merge into `~/.config/starship.toml`, with `palette` above every table | Use names like `accent` in module styles, e.g. `style = "bold accent"` |
+| Yazi | `~/.config/yazi/theme.toml` | Restart Yazi |
+| btop | `~/.config/btop/themes/nice-shot.theme` | Pick `nice-shot` in the options menu |
+| eza | `theme.yml` in `$EZA_CONFIG_DIR` | Set `EZA_CONFIG_DIR` to that directory, e.g. `~/.config/eza` |
+| vivid (`LS_COLORS`) | `~/.config/vivid/themes/nice-shot.yml` | `export LS_COLORS="$(vivid generate nice-shot)"` (overrides the eza theme's file colors) |
+| fish | `~/.config/fish/themes/nice-shot.theme` | Run `fish_config theme save nice-shot` |
+| zsh-syntax-highlighting | Anywhere | `source` it from `.zshrc` |
 | CSS (Websites) | Import `extras/css/nice-shot.css` into your stylesheet | Use `--ns-*` custom properties (surfaces, text, accent, semantics, syntax, 100–900 scales, ANSI) |
 
 For example, with Ghostty:
@@ -192,7 +210,7 @@ blood test
 | Flag | Default | Description |
 | --- | --- | --- |
 | `-a, --accent <ACCENT>` | `öresund` | Preset name or `#RRGGBB` hex seed |
-| `-t, --target <TARGET>` | `all` | `all`, `nvim`, `opencode`, `rex`, `hunk`, `lazygit`, `atuin`, `bat`, `ghostty`, `zed`, `helix`, or `css` |
+| `-t, --target <TARGET>` | `all` | `all`, `nvim`, `opencode`, `rex`, `hunk`, `lazygit`, `atuin`, `bat`, `ghostty`, `zed`, `helix`, `css`, `fzf`, `delta`, `starship`, `yazi`, `btop`, `eza`, `vivid`, `fish`, or `zsh` |
 | `-s, --strings <STRINGS>` | `accent-muted` | `accent-muted` or `fg-bright` |
 | `--no-italics` | `false` | Disable italic styling on comments |
 | `--transparent` | `false` | Enable transparent canvas mode by default in Neovim |

@@ -1,0 +1,56 @@
+namespace nice_shot
+
+/// fish shell theme (`extras/fish/nice-shot.theme`).
+@derive(Copy)
+pub struct FishAdapter {}
+
+impl ThemeAdapter for FishAdapter {
+    fn info() -> AdapterInfo {
+        AdapterInfo {
+            id: "fish"
+            name: "fish"
+            description: "Shell syntax highlighting and pager theme"
+            tier: 2
+            format: .Plain
+        }
+    }
+
+    fn emit(theme: Theme) -> Vec<GeneratedFile> {
+        let p: view Palette = theme.palette
+        let toks: view SemanticTokens = theme.tokens
+        let b = ""
+        push_hash_header(mut b, p)
+        push_line(mut b, "fish_color_normal ${bare_hex(p.fg.base)}")
+        push_line(mut b, "fish_color_command ${bare_hex(p.accent.base)}")
+        push_line(mut b, "fish_color_keyword ${bare_hex(p.fg.muted)} --bold")
+        push_line(mut b, "fish_color_param ${bare_hex(p.fg.base)}")
+        push_line(mut b, "fish_color_option ${bare_hex(p.fg.muted)}")
+        push_line(mut b, "fish_color_quote ${bare_hex(theme.options.string_style.color(p))}")
+        push_line(mut b, "fish_color_escape ${bare_hex(p.accent.base)}")
+        push_line(mut b, "fish_color_operator ${bare_hex(p.fg.dim)}")
+        push_line(mut b, "fish_color_redirection ${bare_hex(p.fg.dim)}")
+        push_line(mut b, "fish_color_end ${bare_hex(p.fg.dim)}")
+        push_line(mut b, "fish_color_error ${bare_hex(p.sem.error)}")
+        let italics = if toks.comment.italic { " --italics" } else { "" }
+        push_line(mut b, "fish_color_comment ${bare_hex(p.fg.comment)}$italics")
+        push_line(mut b, "fish_color_autosuggestion ${bare_hex(p.fg.faint)}")
+        push_line(mut b, "fish_color_valid_path --underline")
+        push_line(mut b, "fish_color_cancel ${bare_hex(p.fg.comment)}")
+        push_line(mut b, "fish_color_history_current ${bare_hex(p.fg.bright)} --bold")
+        push_line(mut b, "fish_color_search_match --background=${bare_hex(p.bg.selection)}")
+        push_line(mut b, "fish_color_selection ${bare_hex(p.fg.bright)} --background=${bare_hex(p.bg.selection)}")
+        push_line(mut b, "fish_color_cwd ${bare_hex(p.accent.base)}")
+        push_line(mut b, "fish_color_cwd_root ${bare_hex(p.sem.error)}")
+        push_line(mut b, "fish_color_user ${bare_hex(p.fg.muted)}")
+        push_line(mut b, "fish_color_host ${bare_hex(p.fg.muted)}")
+        push_line(mut b, "fish_color_host_remote ${bare_hex(p.sem.warning)}")
+        push_line(mut b, "fish_color_status ${bare_hex(p.sem.error)}")
+        push_line(mut b, "fish_pager_color_completion ${bare_hex(p.fg.base)}")
+        push_line(mut b, "fish_pager_color_description ${bare_hex(p.fg.comment)}")
+        push_line(mut b, "fish_pager_color_prefix ${bare_hex(p.accent.base)} --bold")
+        push_line(mut b, "fish_pager_color_progress ${bare_hex(p.fg.muted)} --background=${bare_hex(p.bg.raised)}")
+        push_line(mut b, "fish_pager_color_selected_background --background=${bare_hex(p.bg.selection)}")
+
+        [GeneratedFile { path: "extras/fish/nice-shot.theme", content: move b }]
+    }
+}

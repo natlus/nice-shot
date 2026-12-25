@@ -1,0 +1,62 @@
+namespace nice_shot
+
+/// zsh-syntax-highlighting styles (`extras/zsh/nice-shot.zsh`).
+@derive(Copy)
+pub struct ZshAdapter {}
+
+impl ThemeAdapter for ZshAdapter {
+    fn info() -> AdapterInfo {
+        AdapterInfo {
+            id: "zsh"
+            name: "zsh-syntax-highlighting"
+            aliases: ["zsh-syntax-highlighting"]
+            description: "Command line highlighting styles"
+            tier: 2
+            format: .Plain
+        }
+    }
+
+    fn emit(theme: Theme) -> Vec<GeneratedFile> {
+        let p: view Palette = theme.palette
+        let toks: view SemanticTokens = theme.tokens
+        let b = ""
+        push_hash_header(mut b, p)
+        push_line(mut b, "typeset -gA ZSH_HIGHLIGHT_STYLES")
+        push_line(mut b, "ZSH_HIGHLIGHT_STYLES[default]='fg=${p.fg.base.to_hex()}'")
+        push_line(mut b, "ZSH_HIGHLIGHT_STYLES[unknown-token]='fg=${p.sem.error.to_hex()}'")
+        push_line(mut b, "ZSH_HIGHLIGHT_STYLES[reserved-word]='fg=${p.fg.muted.to_hex()},bold'")
+        push_line(mut b, "ZSH_HIGHLIGHT_STYLES[arg0]='fg=${p.accent.base.to_hex()}'")
+        push_line(mut b, "ZSH_HIGHLIGHT_STYLES[alias]='fg=${p.accent.base.to_hex()}'")
+        push_line(mut b, "ZSH_HIGHLIGHT_STYLES[suffix-alias]='fg=${p.accent.base.to_hex()}'")
+        push_line(mut b, "ZSH_HIGHLIGHT_STYLES[global-alias]='fg=${p.accent.base.to_hex()}'")
+        push_line(mut b, "ZSH_HIGHLIGHT_STYLES[builtin]='fg=${p.accent.base.to_hex()}'")
+        push_line(mut b, "ZSH_HIGHLIGHT_STYLES[function]='fg=${p.accent.base.to_hex()}'")
+        push_line(mut b, "ZSH_HIGHLIGHT_STYLES[command]='fg=${p.accent.base.to_hex()}'")
+        push_line(mut b, "ZSH_HIGHLIGHT_STYLES[hashed-command]='fg=${p.accent.base.to_hex()}'")
+        push_line(mut b, "ZSH_HIGHLIGHT_STYLES[precommand]='fg=${p.accent.base.to_hex()},underline'")
+        push_line(mut b, "ZSH_HIGHLIGHT_STYLES[autodirectory]='fg=${p.accent.base.to_hex()},underline'")
+        push_line(mut b, "ZSH_HIGHLIGHT_STYLES[commandseparator]='fg=${p.fg.dim.to_hex()}'")
+        push_line(mut b, "ZSH_HIGHLIGHT_STYLES[redirection]='fg=${p.fg.dim.to_hex()}'")
+        push_line(mut b, "ZSH_HIGHLIGHT_STYLES[path]='fg=${p.fg.base.to_hex()},underline'")
+        push_line(mut b, "ZSH_HIGHLIGHT_STYLES[globbing]='fg=${p.fg.bright.to_hex()}'")
+        push_line(mut b, "ZSH_HIGHLIGHT_STYLES[history-expansion]='fg=${p.accent.base.to_hex()}'")
+        push_line(mut b, "ZSH_HIGHLIGHT_STYLES[single-hyphen-option]='fg=${p.fg.muted.to_hex()}'")
+        push_line(mut b, "ZSH_HIGHLIGHT_STYLES[double-hyphen-option]='fg=${p.fg.muted.to_hex()}'")
+        push_line(mut b, "ZSH_HIGHLIGHT_STYLES[assign]='fg=${p.fg.base.to_hex()}'")
+        push_line(mut b, "ZSH_HIGHLIGHT_STYLES[named-fd]='fg=${p.fg.bright.to_hex()}'")
+        push_line(mut b, "ZSH_HIGHLIGHT_STYLES[numeric-fd]='fg=${p.fg.bright.to_hex()}'")
+        push_line(mut b, "ZSH_HIGHLIGHT_STYLES[command-substitution-delimiter]='fg=${p.fg.dim.to_hex()}'")
+        push_line(mut b, "ZSH_HIGHLIGHT_STYLES[process-substitution-delimiter]='fg=${p.fg.dim.to_hex()}'")
+        push_line(mut b, "ZSH_HIGHLIGHT_STYLES[back-quoted-argument-delimiter]='fg=${p.fg.dim.to_hex()}'")
+        push_line(mut b, "ZSH_HIGHLIGHT_STYLES[single-quoted-argument]='fg=${toks.string.fg_hex(p.fg.base)}'")
+        push_line(mut b, "ZSH_HIGHLIGHT_STYLES[double-quoted-argument]='fg=${toks.string.fg_hex(p.fg.base)}'")
+        push_line(mut b, "ZSH_HIGHLIGHT_STYLES[dollar-quoted-argument]='fg=${toks.string.fg_hex(p.fg.base)}'")
+        push_line(mut b, "ZSH_HIGHLIGHT_STYLES[rc-quote]='fg=${p.accent.base.to_hex()}'")
+        push_line(mut b, "ZSH_HIGHLIGHT_STYLES[dollar-double-quoted-argument]='fg=${p.accent.base.to_hex()}'")
+        push_line(mut b, "ZSH_HIGHLIGHT_STYLES[back-double-quoted-argument]='fg=${p.accent.base.to_hex()}'")
+        push_line(mut b, "ZSH_HIGHLIGHT_STYLES[back-dollar-quoted-argument]='fg=${p.accent.base.to_hex()}'")
+        push_line(mut b, "ZSH_HIGHLIGHT_STYLES[comment]='fg=${p.fg.comment.to_hex()}'")
+
+        [GeneratedFile { path: "extras/zsh/nice-shot.zsh", content: move b }]
+    }
+}

@@ -15,10 +15,19 @@ pub enum Adapter {
     Zed
     Helix
     Css
+    Fzf
+    Delta
+    Starship
+    Yazi
+    Btop
+    Eza
+    Vivid
+    Fish
+    Zsh
 }
 
 /// Registered adapters in listing and generation order.
-pub const ADAPTERS: [Adapter; 11] = [.Nvim, .Opencode, .Rex, .Hunk, .Lazygit, .Atuin, .Bat, .Ghostty, .Zed, .Helix, .Css]
+pub const ADAPTERS: [Adapter; 20] = [.Nvim, .Opencode, .Rex, .Hunk, .Lazygit, .Atuin, .Bat, .Ghostty, .Zed, .Helix, .Css, .Fzf, .Delta, .Starship, .Yazi, .Btop, .Eza, .Vivid, .Fish, .Zsh]
 
 pub fn Adapter.info(a: Adapter) -> AdapterInfo {
     match a {
@@ -33,6 +42,15 @@ pub fn Adapter.info(a: Adapter) -> AdapterInfo {
         .Zed => ZedAdapter.info()
         .Helix => HelixAdapter.info()
         .Css => CssAdapter.info()
+        .Fzf => FzfAdapter.info()
+        .Delta => DeltaAdapter.info()
+        .Starship => StarshipAdapter.info()
+        .Yazi => YaziAdapter.info()
+        .Btop => BtopAdapter.info()
+        .Eza => EzaAdapter.info()
+        .Vivid => VividAdapter.info()
+        .Fish => FishAdapter.info()
+        .Zsh => ZshAdapter.info()
     }
 }
 
@@ -49,6 +67,15 @@ pub fn Adapter.emit(a: Adapter, theme: Theme) -> Vec<GeneratedFile> {
         .Zed => ZedAdapter.emit(theme)
         .Helix => HelixAdapter.emit(theme)
         .Css => CssAdapter.emit(theme)
+        .Fzf => FzfAdapter.emit(theme)
+        .Delta => DeltaAdapter.emit(theme)
+        .Starship => StarshipAdapter.emit(theme)
+        .Yazi => YaziAdapter.emit(theme)
+        .Btop => BtopAdapter.emit(theme)
+        .Eza => EzaAdapter.emit(theme)
+        .Vivid => VividAdapter.emit(theme)
+        .Fish => FishAdapter.emit(theme)
+        .Zsh => ZshAdapter.emit(theme)
     }
 }
 

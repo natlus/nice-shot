@@ -18,6 +18,11 @@ priv fn push_hash_header(mut b: str, p: Palette) {
     push_line(mut b, "# Accent: ${p.accent_name} (${p.accent.seed.to_hex()})")
 }
 
+/// `rrggbb` without the `#`, for tools that reject the prefix.
+priv fn bare_hex(c: Srgb) -> str {
+    c.to_hex()[1..7].clone()
+}
+
 /// Write generated files under `out_dir`, creating parent directories automatically.
 pub fn write_generated_files(out_dir: str, files: [GeneratedFile]) -> Vec<str> needs { std.sys.Fs } fails { std.sys.IoError } {
     let written: Vec<str> = []

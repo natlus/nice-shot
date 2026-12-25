@@ -1,0 +1,55 @@
+namespace nice_shot
+
+/// git-delta feature for `.gitconfig`; code colors come from the Bat theme (`extras/delta/nice-shot.gitconfig`).
+@derive(Copy)
+pub struct DeltaAdapter {}
+
+impl ThemeAdapter for DeltaAdapter {
+    fn info() -> AdapterInfo {
+        AdapterInfo {
+            id: "delta"
+            name: "git-delta"
+            aliases: ["git-delta"]
+            description: "Diff syntax, hunk, and line number styles"
+            tier: 2
+            format: .Plain
+        }
+    }
+
+    fn emit(theme: Theme) -> Vec<GeneratedFile> {
+        let p: view Palette = theme.palette
+        let b = ""
+        push_hash_header(mut b, p)
+        push_line(mut b, "[delta \"nice-shot\"]")
+        push_line(mut b, "    dark = true")
+        push_line(mut b, "    syntax-theme = NiceShot")
+        push_line(mut b, "    minus-style = \"syntax ${p.sem.diff_delete_bg.to_hex()}\"")
+        push_line(mut b, "    minus-emph-style = \"syntax ${theme.diff_delete_content_bg.to_hex()}\"")
+        push_line(mut b, "    minus-empty-line-marker-style = \"normal ${p.sem.diff_delete_bg.to_hex()}\"")
+        push_line(mut b, "    plus-style = \"syntax ${p.sem.diff_add_bg.to_hex()}\"")
+        push_line(mut b, "    plus-emph-style = \"syntax ${theme.diff_add_content_bg.to_hex()}\"")
+        push_line(mut b, "    plus-empty-line-marker-style = \"normal ${p.sem.diff_add_bg.to_hex()}\"")
+        push_line(mut b, "    whitespace-error-style = \"${p.sem.error.to_hex()} reverse\"")
+        push_line(mut b, "    line-numbers-minus-style = \"${p.sem.error.to_hex()}\"")
+        push_line(mut b, "    line-numbers-plus-style = \"${p.sem.success.to_hex()}\"")
+        push_line(mut b, "    line-numbers-zero-style = \"${p.fg.faint.to_hex()}\"")
+        push_line(mut b, "    line-numbers-left-style = \"${p.bg.border.to_hex()}\"")
+        push_line(mut b, "    line-numbers-right-style = \"${p.bg.border.to_hex()}\"")
+        push_line(mut b, "    commit-style = \"${p.accent.base.to_hex()} bold\"")
+        push_line(mut b, "    commit-decoration-style = \"none\"")
+        push_line(mut b, "    file-style = \"${p.fg.bright.to_hex()} bold\"")
+        push_line(mut b, "    file-decoration-style = \"${p.bg.border.to_hex()} ul\"")
+        push_line(mut b, "    hunk-header-style = \"file line-number syntax\"")
+        push_line(mut b, "    hunk-header-file-style = \"${p.fg.muted.to_hex()}\"")
+        push_line(mut b, "    hunk-header-line-number-style = \"${p.accent.base.to_hex()}\"")
+        push_line(mut b, "    hunk-header-decoration-style = \"${p.bg.border.to_hex()} box\"")
+        push_line(mut b, "    grep-file-style = \"${p.fg.muted.to_hex()}\"")
+        push_line(mut b, "    grep-line-number-style = \"${p.fg.faint.to_hex()}\"")
+        push_line(mut b, "    grep-match-line-style = \"syntax\"")
+        push_line(mut b, "    grep-match-word-style = \"${p.accent.base.to_hex()} ${p.accent.subtle.to_hex()} bold\"")
+        push_line(mut b, "    inline-hint-style = \"${p.fg.comment.to_hex()}\"")
+        push_line(mut b, "    blame-palette = \"${p.bg.base.to_hex()} ${p.bg.surface.to_hex()} ${p.bg.raised.to_hex()}\"")
+
+        [GeneratedFile { path: "extras/delta/nice-shot.gitconfig", content: move b }]
+    }
+}

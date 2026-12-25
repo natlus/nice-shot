@@ -1,0 +1,109 @@
+namespace nice_shot
+
+/// eza theme for file kinds and metadata columns (`extras/eza/nice-shot.yml`).
+@derive(Copy)
+pub struct EzaAdapter {}
+
+impl ThemeAdapter for EzaAdapter {
+    fn info() -> AdapterInfo {
+        AdapterInfo {
+            id: "eza"
+            name: "eza"
+            description: "Directory listing theme"
+            tier: 2
+            format: .Yaml
+        }
+    }
+
+    fn emit(theme: Theme) -> Vec<GeneratedFile> {
+        let p: view Palette = theme.palette
+        let b = ""
+        push_hash_header(mut b, p)
+        push_line(mut b, "filekinds:")
+        push_line(mut b, "  normal: { foreground: \"${p.fg.base.to_hex()}\" }")
+        push_line(mut b, "  directory: { foreground: \"${p.accent.base.to_hex()}\", is_bold: true }")
+        push_line(mut b, "  symlink: { foreground: \"${p.accent.muted.to_hex()}\" }")
+        push_line(mut b, "  pipe: { foreground: \"${p.fg.dim.to_hex()}\" }")
+        push_line(mut b, "  block_device: { foreground: \"${p.fg.dim.to_hex()}\" }")
+        push_line(mut b, "  char_device: { foreground: \"${p.fg.dim.to_hex()}\" }")
+        push_line(mut b, "  socket: { foreground: \"${p.fg.dim.to_hex()}\" }")
+        push_line(mut b, "  special: { foreground: \"${p.fg.dim.to_hex()}\" }")
+        push_line(mut b, "  executable: { foreground: \"${p.fg.bright.to_hex()}\", is_bold: true }")
+        push_line(mut b, "  mount_point: { foreground: \"${p.accent.bright.to_hex()}\", is_bold: true }")
+        push_line(mut b, "perms:")
+        push_line(mut b, "  user_read: { foreground: \"${p.fg.base.to_hex()}\" }")
+        push_line(mut b, "  user_write: { foreground: \"${p.fg.muted.to_hex()}\" }")
+        push_line(mut b, "  user_execute_file: { foreground: \"${p.fg.bright.to_hex()}\" }")
+        push_line(mut b, "  user_execute_other: { foreground: \"${p.fg.bright.to_hex()}\" }")
+        push_line(mut b, "  group_read: { foreground: \"${p.fg.dim.to_hex()}\" }")
+        push_line(mut b, "  group_write: { foreground: \"${p.fg.dim.to_hex()}\" }")
+        push_line(mut b, "  group_execute: { foreground: \"${p.fg.dim.to_hex()}\" }")
+        push_line(mut b, "  other_read: { foreground: \"${p.fg.comment.to_hex()}\" }")
+        push_line(mut b, "  other_write: { foreground: \"${p.fg.comment.to_hex()}\" }")
+        push_line(mut b, "  other_execute: { foreground: \"${p.fg.comment.to_hex()}\" }")
+        push_line(mut b, "  special_user_file: { foreground: \"${p.sem.warning.to_hex()}\" }")
+        push_line(mut b, "  special_other: { foreground: \"${p.sem.warning.to_hex()}\" }")
+        push_line(mut b, "  attribute: { foreground: \"${p.fg.comment.to_hex()}\" }")
+        push_line(mut b, "size:")
+        push_line(mut b, "  major: { foreground: \"${p.fg.muted.to_hex()}\" }")
+        push_line(mut b, "  minor: { foreground: \"${p.fg.dim.to_hex()}\" }")
+        push_line(mut b, "  number_byte: { foreground: \"${p.fg.base.to_hex()}\" }")
+        push_line(mut b, "  number_kilo: { foreground: \"${p.fg.base.to_hex()}\" }")
+        push_line(mut b, "  number_mega: { foreground: \"${p.fg.base.to_hex()}\" }")
+        push_line(mut b, "  number_giga: { foreground: \"${p.fg.base.to_hex()}\" }")
+        push_line(mut b, "  number_huge: { foreground: \"${p.fg.base.to_hex()}\" }")
+        push_line(mut b, "  unit_byte: { foreground: \"${p.fg.dim.to_hex()}\" }")
+        push_line(mut b, "  unit_kilo: { foreground: \"${p.fg.dim.to_hex()}\" }")
+        push_line(mut b, "  unit_mega: { foreground: \"${p.fg.dim.to_hex()}\" }")
+        push_line(mut b, "  unit_giga: { foreground: \"${p.fg.dim.to_hex()}\" }")
+        push_line(mut b, "  unit_huge: { foreground: \"${p.fg.dim.to_hex()}\" }")
+        push_line(mut b, "users:")
+        push_line(mut b, "  user_you: { foreground: \"${p.fg.muted.to_hex()}\" }")
+        push_line(mut b, "  user_root: { foreground: \"${p.sem.warning.to_hex()}\" }")
+        push_line(mut b, "  user_other: { foreground: \"${p.fg.dim.to_hex()}\" }")
+        push_line(mut b, "  group_yours: { foreground: \"${p.fg.dim.to_hex()}\" }")
+        push_line(mut b, "  group_other: { foreground: \"${p.fg.comment.to_hex()}\" }")
+        push_line(mut b, "  group_root: { foreground: \"${p.sem.warning.to_hex()}\" }")
+        push_line(mut b, "links:")
+        push_line(mut b, "  normal: { foreground: \"${p.fg.dim.to_hex()}\" }")
+        push_line(mut b, "  multi_link_file: { foreground: \"${p.fg.muted.to_hex()}\" }")
+        push_line(mut b, "git:")
+        push_line(mut b, "  new: { foreground: \"${p.sem.success.to_hex()}\" }")
+        push_line(mut b, "  modified: { foreground: \"${p.sem.info.to_hex()}\" }")
+        push_line(mut b, "  deleted: { foreground: \"${p.sem.error.to_hex()}\" }")
+        push_line(mut b, "  renamed: { foreground: \"${p.accent.muted.to_hex()}\" }")
+        push_line(mut b, "  typechange: { foreground: \"${p.accent.muted.to_hex()}\" }")
+        push_line(mut b, "  ignored: { foreground: \"${p.fg.faint.to_hex()}\" }")
+        push_line(mut b, "  conflicted: { foreground: \"${p.sem.warning.to_hex()}\" }")
+        push_line(mut b, "git_repo:")
+        push_line(mut b, "  branch_main: { foreground: \"${p.fg.muted.to_hex()}\" }")
+        push_line(mut b, "  branch_other: { foreground: \"${p.accent.muted.to_hex()}\" }")
+        push_line(mut b, "  git_clean: { foreground: \"${p.sem.success.to_hex()}\" }")
+        push_line(mut b, "  git_dirty: { foreground: \"${p.sem.info.to_hex()}\" }")
+        push_line(mut b, "file_type:")
+        push_line(mut b, "  image: { foreground: \"${p.accent.muted.to_hex()}\" }")
+        push_line(mut b, "  video: { foreground: \"${p.accent.muted.to_hex()}\" }")
+        push_line(mut b, "  music: { foreground: \"${p.accent.muted.to_hex()}\" }")
+        push_line(mut b, "  lossless: { foreground: \"${p.accent.muted.to_hex()}\" }")
+        push_line(mut b, "  crypto: { foreground: \"${p.sem.warning.to_hex()}\" }")
+        push_line(mut b, "  document: { foreground: \"${p.fg.base.to_hex()}\" }")
+        push_line(mut b, "  compressed: { foreground: \"${p.fg.muted.to_hex()}\" }")
+        push_line(mut b, "  temp: { foreground: \"${p.fg.comment.to_hex()}\" }")
+        push_line(mut b, "  compiled: { foreground: \"${p.fg.comment.to_hex()}\" }")
+        push_line(mut b, "  build: { foreground: \"${p.fg.bright.to_hex()}\" }")
+        push_line(mut b, "  source: { foreground: \"${p.fg.base.to_hex()}\" }")
+        push_line(mut b, "punctuation: { foreground: \"${p.fg.faint.to_hex()}\" }")
+        push_line(mut b, "date: { foreground: \"${p.fg.dim.to_hex()}\" }")
+        push_line(mut b, "inode: { foreground: \"${p.fg.comment.to_hex()}\" }")
+        push_line(mut b, "blocks: { foreground: \"${p.fg.comment.to_hex()}\" }")
+        push_line(mut b, "header: { foreground: \"${p.fg.muted.to_hex()}\" }")
+        push_line(mut b, "octal: { foreground: \"${p.fg.dim.to_hex()}\" }")
+        push_line(mut b, "flags: { foreground: \"${p.fg.dim.to_hex()}\" }")
+        push_line(mut b, "symlink_path: { foreground: \"${p.fg.comment.to_hex()}\" }")
+        push_line(mut b, "control_char: { foreground: \"${p.sem.error.to_hex()}\" }")
+        push_line(mut b, "broken_symlink: { foreground: \"${p.sem.error.to_hex()}\" }")
+        push_line(mut b, "broken_path_overlay: { foreground: \"${p.sem.error.to_hex()}\" }")
+
+        [GeneratedFile { path: "extras/eza/nice-shot.yml", content: move b }]
+    }
+}

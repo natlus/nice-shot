@@ -1,0 +1,64 @@
+namespace nice_shot
+
+/// Starship prompt palette (`extras/starship/nice-shot.toml`).
+@derive(Copy)
+pub struct StarshipAdapter {}
+
+impl ThemeAdapter for StarshipAdapter {
+    fn info() -> AdapterInfo {
+        AdapterInfo {
+            id: "starship"
+            name: "Starship"
+            description: "Prompt palette"
+            tier: 2
+            format: .Toml
+        }
+    }
+
+    fn emit(theme: Theme) -> Vec<GeneratedFile> {
+        let p: view Palette = theme.palette
+        let b = ""
+        push_hash_header(mut b, p)
+        push_line(mut b, "palette = \"nice_shot\"")
+        push_line(mut b, "")
+        push_line(mut b, "[palettes.nice_shot]")
+        push_line(mut b, "# ANSI names, so the default module styles pick up the theme.")
+        push_line(mut b, "black = \"${p.ansi.black.to_hex()}\"")
+        push_line(mut b, "red = \"${p.ansi.red.to_hex()}\"")
+        push_line(mut b, "green = \"${p.ansi.green.to_hex()}\"")
+        push_line(mut b, "yellow = \"${p.ansi.yellow.to_hex()}\"")
+        push_line(mut b, "blue = \"${p.ansi.blue.to_hex()}\"")
+        push_line(mut b, "purple = \"${p.ansi.magenta.to_hex()}\"")
+        push_line(mut b, "cyan = \"${p.ansi.cyan.to_hex()}\"")
+        push_line(mut b, "white = \"${p.ansi.white.to_hex()}\"")
+        push_line(mut b, "bright-black = \"${p.ansi.bright_black.to_hex()}\"")
+        push_line(mut b, "bright-red = \"${p.ansi.bright_red.to_hex()}\"")
+        push_line(mut b, "bright-green = \"${p.ansi.bright_green.to_hex()}\"")
+        push_line(mut b, "bright-yellow = \"${p.ansi.bright_yellow.to_hex()}\"")
+        push_line(mut b, "bright-blue = \"${p.ansi.bright_blue.to_hex()}\"")
+        push_line(mut b, "bright-purple = \"${p.ansi.bright_magenta.to_hex()}\"")
+        push_line(mut b, "bright-cyan = \"${p.ansi.bright_cyan.to_hex()}\"")
+        push_line(mut b, "bright-white = \"${p.ansi.bright_white.to_hex()}\"")
+        push_line(mut b, "# Theme names for your own module styles, e.g. style = \"bold accent\".")
+        push_line(mut b, "accent = \"${p.accent.base.to_hex()}\"")
+        push_line(mut b, "accent_bright = \"${p.accent.bright.to_hex()}\"")
+        push_line(mut b, "accent_muted = \"${p.accent.muted.to_hex()}\"")
+        push_line(mut b, "accent_subtle = \"${p.accent.subtle.to_hex()}\"")
+        push_line(mut b, "accent_fg = \"${p.accent.fg.to_hex()}\"")
+        push_line(mut b, "surface = \"${p.bg.surface.to_hex()}\"")
+        push_line(mut b, "raised = \"${p.bg.raised.to_hex()}\"")
+        push_line(mut b, "border = \"${p.bg.border.to_hex()}\"")
+        push_line(mut b, "faint = \"${p.fg.faint.to_hex()}\"")
+        push_line(mut b, "comment = \"${p.fg.comment.to_hex()}\"")
+        push_line(mut b, "dim = \"${p.fg.dim.to_hex()}\"")
+        push_line(mut b, "muted = \"${p.fg.muted.to_hex()}\"")
+        push_line(mut b, "text = \"${p.fg.base.to_hex()}\"")
+        push_line(mut b, "bright = \"${p.fg.bright.to_hex()}\"")
+        push_line(mut b, "error = \"${p.sem.error.to_hex()}\"")
+        push_line(mut b, "warning = \"${p.sem.warning.to_hex()}\"")
+        push_line(mut b, "success = \"${p.sem.success.to_hex()}\"")
+        push_line(mut b, "info = \"${p.sem.info.to_hex()}\"")
+
+        [GeneratedFile { path: "extras/starship/nice-shot.toml", content: move b }]
+    }
+}
