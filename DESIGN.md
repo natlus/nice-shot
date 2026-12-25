@@ -86,12 +86,21 @@ Using [Blood](https://blood-lang.org/) (`https://github.com/anomalyco/blood`) fo
 5. **Lazygit** — `extras/lazygit/nice-shot.yml`
 6. **Atuin** — `extras/atuin/nice-shot.toml`
 7. **Bat** — `extras/bat/NiceShot.tmTheme`
+8. **fzf** — `extras/fzf/nice-shot.sh`
+9. **git-delta** — `extras/delta/nice-shot.gitconfig`
+10. **Starship** — `extras/starship/nice-shot.toml`
+11. **Yazi** — `extras/yazi/nice-shot.toml`
+12. **btop** — `extras/btop/nice-shot.theme`
+13. **eza** — `extras/eza/nice-shot.yml`
+14. **vivid (`LS_COLORS`)** — `extras/vivid/nice-shot.yml`
+15. **fish** — `extras/fish/nice-shot.theme`
+16. **zsh-syntax-highlighting** — `extras/zsh/nice-shot.zsh`
 
 ### Tier 3 (Optional)
-8. **Ghostty** — `extras/ghostty/nice-shot`
-9. **Zed** — `extras/zed/nice-shot.json`
-10. **Helix** — `extras/helix/nice-shot.toml`
-11. **CSS** — `extras/css/nice-shot.css`
+17. **Ghostty** — `extras/ghostty/nice-shot`
+18. **Zed** — `extras/zed/nice-shot.json`
+19. **Helix** — `extras/helix/nice-shot.toml`
+20. **CSS** — `extras/css/nice-shot.css`
 
 ## Roadmap
 

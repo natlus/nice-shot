@@ -1,0 +1,32 @@
+namespace nice_shot
+
+/// fzf color flags, sourced from bash, zsh, or fish (`extras/fzf/nice-shot.sh`).
+@derive(Copy)
+pub struct FzfAdapter {}
+
+impl ThemeAdapter for FzfAdapter {
+    fn info() -> AdapterInfo {
+        AdapterInfo {
+            id: "fzf"
+            name: "fzf"
+            description: "Color flags for FZF_DEFAULT_OPTS"
+            tier: 2
+            format: .Plain
+        }
+    }
+
+    fn emit(theme: Theme) -> Vec<GeneratedFile> {
+        let p: view Palette = theme.palette
+        let b = ""
+        push_hash_header(mut b, p)
+        push_line(mut b, "export FZF_DEFAULT_OPTS=\"$$FZF_DEFAULT_OPTS")
+        push_line(mut b, "  --color=fg:${p.fg.base.to_hex()},hl:${p.accent.base.to_hex()}")
+        push_line(mut b, "  --color=fg+:${p.fg.bright.to_hex()},bg+:${p.bg.raised.to_hex()},hl+:${p.accent.base.to_hex()}")
+        push_line(mut b, "  --color=selected-bg:${p.bg.border.to_hex()},query:${p.fg.bright.to_hex()},disabled:${p.fg.comment.to_hex()}")
+        push_line(mut b, "  --color=border:${p.bg.border.to_hex()},separator:${p.bg.border.to_hex()},scrollbar:${p.fg.faint.to_hex()},label:${p.fg.muted.to_hex()}")
+        push_line(mut b, "  --color=prompt:${p.accent.base.to_hex()},pointer:${p.accent.base.to_hex()},marker:${p.accent.muted.to_hex()},spinner:${p.accent.muted.to_hex()}")
+        push_line(mut b, "  --color=info:${p.fg.dim.to_hex()},header:${p.fg.dim.to_hex()}\"")
+
+        [GeneratedFile { path: "extras/fzf/nice-shot.sh", content: move b }]
+    }
+}

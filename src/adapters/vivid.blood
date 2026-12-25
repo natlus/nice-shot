@@ -1,0 +1,73 @@
+namespace nice_shot
+
+/// vivid theme that generates `LS_COLORS` (`extras/vivid/nice-shot.yml`).
+@derive(Copy)
+pub struct VividAdapter {}
+
+impl ThemeAdapter for VividAdapter {
+    fn info() -> AdapterInfo {
+        AdapterInfo {
+            id: "vivid"
+            name: "vivid"
+            aliases: ["ls-colors"]
+            description: "LS_COLORS theme for ls, fd, eza, and others"
+            tier: 2
+            format: .Yaml
+        }
+    }
+
+    fn emit(theme: Theme) -> Vec<GeneratedFile> {
+        let p: view Palette = theme.palette
+        let b = ""
+        push_hash_header(mut b, p)
+        push_line(mut b, "colors:")
+        push_line(mut b, "  raised: \"${bare_hex(p.bg.raised)}\"")
+        push_line(mut b, "  comment: \"${bare_hex(p.fg.comment)}\"")
+        push_line(mut b, "  dim: \"${bare_hex(p.fg.dim)}\"")
+        push_line(mut b, "  muted: \"${bare_hex(p.fg.muted)}\"")
+        push_line(mut b, "  text: \"${bare_hex(p.fg.base)}\"")
+        push_line(mut b, "  bright: \"${bare_hex(p.fg.bright)}\"")
+        push_line(mut b, "  accent: \"${bare_hex(p.accent.base)}\"")
+        push_line(mut b, "  accent_muted: \"${bare_hex(p.accent.muted)}\"")
+        push_line(mut b, "  error: \"${bare_hex(p.sem.error)}\"")
+        push_line(mut b, "  warning: \"${bare_hex(p.sem.warning)}\"")
+        push_line(mut b, "core:")
+        push_line(mut b, "  normal_text: {}")
+        push_line(mut b, "  regular_file: {}")
+        push_line(mut b, "  reset_to_normal: {}")
+        push_line(mut b, "  directory: { foreground: accent, font-style: bold }")
+        push_line(mut b, "  symlink: { foreground: accent_muted }")
+        push_line(mut b, "  multi_hard_link: {}")
+        push_line(mut b, "  fifo: { foreground: dim }")
+        push_line(mut b, "  socket: { foreground: dim }")
+        push_line(mut b, "  door: { foreground: dim }")
+        push_line(mut b, "  block_device: { foreground: dim, background: raised }")
+        push_line(mut b, "  character_device: { foreground: dim, background: raised }")
+        push_line(mut b, "  broken_symlink: { foreground: error }")
+        push_line(mut b, "  missing_symlink_target: { foreground: error }")
+        push_line(mut b, "  setuid: { foreground: warning }")
+        push_line(mut b, "  setgid: { foreground: warning }")
+        push_line(mut b, "  file_with_capability: {}")
+        push_line(mut b, "  sticky_other_writable: { foreground: accent, background: raised, font-style: bold }")
+        push_line(mut b, "  other_writable: { foreground: accent, background: raised, font-style: bold }")
+        push_line(mut b, "  sticky: { foreground: accent, font-style: bold }")
+        push_line(mut b, "  executable_file: { foreground: bright, font-style: bold }")
+        push_line(mut b, "text:")
+        push_line(mut b, "  special: { foreground: bright, font-style: bold }")
+        push_line(mut b, "  todo: { foreground: bright, font-style: bold }")
+        push_line(mut b, "  licenses: { foreground: dim }")
+        push_line(mut b, "  configuration: { foreground: text }")
+        push_line(mut b, "  other: { foreground: text }")
+        push_line(mut b, "markup: { foreground: text }")
+        push_line(mut b, "programming:")
+        push_line(mut b, "  source: { foreground: text }")
+        push_line(mut b, "  tooling: { foreground: muted }")
+        push_line(mut b, "media: { foreground: accent_muted }")
+        push_line(mut b, "office: { foreground: text }")
+        push_line(mut b, "archives: { foreground: muted }")
+        push_line(mut b, "executable: { foreground: bright, font-style: bold }")
+        push_line(mut b, "unimportant: { foreground: comment }")
+
+        [GeneratedFile { path: "extras/vivid/nice-shot.yml", content: move b }]
+    }
+}
