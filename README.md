@@ -102,7 +102,7 @@ To map one: `vim.keymap.set("n", "<leader>us", "<cmd>NiceShotToggleStrings<cr>")
 
 ### Other tools
 
-With Blood installed, one command writes the theme for OpenCode, Rex, Atuin, Bat, Ghostty, Zed, and Helix into `$XDG_CONFIG_HOME` (or `~/.config`), and prints what to do for the rest:
+With Blood installed, one command writes the theme for OpenCode, Rex, Atuin, Bat, Ghostty, Zed, and Helix into `$XDG_CONFIG_HOME` (or `~/.config`), and prints what to do for the rest. Tools without a config directory there are skipped unless you name them with `--target`:
 
 ```sh
 blood run -- install --accent ice --dry-run  # preview the paths

@@ -10,11 +10,17 @@ pub fn config_root() -> Option<str> needs { std.sys.Env } {
 }
 
 /// Install one adapter's theme under `root` and return the report lines. `dry_run` only reports.
-pub fn install_adapter(root: str, a: Adapter, theme: Theme, dry_run: bool) -> str needs { std.sys.Fs } fails { std.sys.IoError } {
+/// `detect` skips a tool whose config directory (the first segment of its path) does not exist.
+priv fn install_adapter(root: str, a: Adapter, theme: Theme, detect: bool, dry_run: bool) -> str needs { std.sys.Fs } fails { std.sys.IoError } {
     let info = a.info()
     let b = ""
     match info.install {
         .ThemeFile { path, hint } => {
+            let tool_dir = std.path.join(root, path.split("/")[0])
+            if detect && !std.sys.Fs.exists(tool_dir)? {
+                push_line(mut b, "  ${pad_right(info.id, 10)}skipped: $tool_dir not found (install anyway with --target ${info.id})")
+                return b
+            }
             let dest = std.path.join(root, path)
             if !dry_run {
                 for f in a.emit(theme) {

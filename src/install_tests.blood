@@ -4,7 +4,7 @@ test "install writes every themed target and skips the manual ones" {
     provide { std.sys.MemFs } {
         let theme = Theme.build(ThemeOptions { accent: "ice" })?
         for a in ADAPTERS {
-            let report = install_adapter("/cfg", a, theme, false)?
+            let report = install_adapter("/cfg", a, theme, false, false)?
             match a.info().install {
                 .ThemeFile { path, .. } => {
                     // One destination, so exactly one file.
@@ -24,7 +24,7 @@ test "install dry run touches nothing" {
     provide { std.sys.MemFs } {
         let theme = Theme.build(ThemeOptions {})?
         for a in ADAPTERS {
-            let report = install_adapter("/cfg", a, theme, true)?
+            let report = install_adapter("/cfg", a, theme, false, true)?
             assert !report.contains("wrote")
         }
         assert !std.sys.Fs.exists("/cfg")?
@@ -38,9 +38,19 @@ test "install replaces a symlink and leaves its target alone" {
         std.sys.write_text("/repo/nice-shot", "original")?
         std.sys.Fs.symlink("/repo/nice-shot", "/cfg/ghostty/themes/nice-shot")?
         let theme = Theme.build(ThemeOptions {})?
-        let _ = install_adapter("/cfg", .Ghostty, theme, false)?
+        let _ = install_adapter("/cfg", .Ghostty, theme, false, false)?
         assert std.sys.Fs.read_text("/repo/nice-shot")? == "original"
         assert std.sys.Fs.read_text("/cfg/ghostty/themes/nice-shot")? == emit_one(.Ghostty, theme)
+    }
+}
+
+test "install detection skips tools without a config directory" {
+    provide { std.sys.MemFs } {
+        std.sys.Fs.make_dir_all("/cfg/helix")?
+        let theme = Theme.build(ThemeOptions {})?
+        assert install_adapter("/cfg", .Helix, theme, true, false)?.contains("wrote /cfg/helix/themes/nice-shot.toml")
+        assert install_adapter("/cfg", .Zed, theme, true, false)?.contains("skipped: /cfg/zed not found")
+        assert !std.sys.Fs.exists("/cfg/zed")?
     }
 }
 

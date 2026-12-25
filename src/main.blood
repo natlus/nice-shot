@@ -30,7 +30,7 @@ pub enum Cli {
         /// Accent preset name or hex color (#RRGGBB).
         @cli.Command(short: "a", long: "accent", default: "öresund")
         accent: str
-        /// Target id or alias from `nice-shot targets`, or `all`.
+        /// Target id or alias from `nice-shot targets`, or `all` for every tool with a config directory.
         @cli.Command(short: "t", long: "target", default: "all")
         target: str
         /// String color strategy: accent-muted or fg-bright.
@@ -206,8 +206,10 @@ priv fn run_cmd(cmd: Cli) -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio }
                 std.sys.Stdio.eprintln("error: cannot find the config directory (set HOME or XDG_CONFIG_HOME)")
                 return 2u8
             }
+            // A tool named explicitly is always installed; `all` covers only tools in use.
+            let detect = adapters.len() > 1
             for a in adapters {
-                std.sys.Stdio.write_out(install_adapter(root, a, theme, dry_run)?)?
+                std.sys.Stdio.write_out(install_adapter(root, a, theme, detect, dry_run)?)?
             }
             0u8
         }
