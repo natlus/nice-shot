@@ -12,6 +12,7 @@ impl ThemeAdapter for HunkAdapter {
             description: "Diff viewer theme"
             tier: 2
             format: .Toml
+            install: .Manual { hint: "paste into hunk/config.toml and set `theme = \"nice-shot\"` at the top" }
         }
     }
 

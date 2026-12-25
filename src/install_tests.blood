@@ -1,0 +1,80 @@
+namespace nice_shot
+
+test "install writes every themed target and lists the manual ones" {
+    provide { std.sys.MemFs } {
+        let theme = Theme.build(ThemeOptions { accent: "ice" })?
+        let plan = plan_install("/cfg", ADAPTERS, false)?
+        apply_install("/cfg", plan, theme)?
+        let report = format_install_report("/cfg", plan, theme, false, false)
+        assert report.contains("7 files written")
+        for a in ADAPTERS {
+            match a.info().install {
+                .ThemeFile { path, .. } => {
+                    // One destination, so exactly one file.
+                    assert std.sys.Fs.read_text("/cfg/$path")? == emit_one(a, theme)
+                }
+                .Manual { .. } => assert report.contains("generate --target ${a.info().id} --accent \"ice\"")
+            }
+        }
+    }
+}
+
+test "install plan touches nothing and reports what it finds" {
+    provide { std.sys.MemFs } {
+        for dir in ["/cfg/ghostty/themes", "/cfg/helix/themes", "/cfg/bat"] { std.sys.Fs.make_dir_all(dir)? }
+        std.sys.write_text("/cfg/helix/themes/nice-shot.toml", "old")?
+        std.sys.Fs.symlink("/repo/nice-shot", "/cfg/ghostty/themes/nice-shot")?
+        let plan = plan_install("/cfg", ADAPTERS, true)?
+        let report = format_install_report("/cfg", plan, Theme.build(ThemeOptions {})?, true, false)
+        assert report.contains("Detected   bat, ghostty, helix\n")
+        assert report.contains("Not found  opencode, rex, atuin, zed ")
+        assert report.contains("3 files would be written")
+        assert report.contains("""
+/cfg
+├── bat
+│   └── themes
+│       └── NiceShot.tmTheme  (new)
+├── ghostty
+│   └── themes
+│       └── nice-shot  (replaces symlink)
+└── helix
+    └── themes
+        └── nice-shot.toml  (overwrites)
+""")
+        assert !report.contains("\u{1b}")
+        assert !std.sys.Fs.exists("/cfg/zed")?
+        assert !std.sys.Fs.exists("/cfg/bat/themes")?
+        assert std.sys.Fs.read_text("/cfg/helix/themes/nice-shot.toml")? == "old"
+    }
+}
+
+test "tree groups files that share a directory" {
+    let tree = format_tree("out", [TreeEntry { path: "lua/a" }, TreeEntry { path: "lua/b" }, TreeEntry { path: "c" }], false)
+    assert tree == "out\n├── lua\n│   ├── a\n│   └── b\n└── c\n"
+    assert format_tree("out", [TreeEntry { path: "c" }], true).contains("\u{1b}[34mc\u{1b}[0m")
+}
+
+test "install replaces a symlink and leaves its target alone" {
+    provide { std.sys.MemFs } {
+        std.sys.Fs.make_dir_all("/repo")?
+        std.sys.Fs.make_dir_all("/cfg/ghostty/themes")?
+        std.sys.write_text("/repo/nice-shot", "original")?
+        std.sys.Fs.symlink("/repo/nice-shot", "/cfg/ghostty/themes/nice-shot")?
+        let theme = Theme.build(ThemeOptions {})?
+        apply_install("/cfg", plan_install("/cfg", [Adapter.Ghostty], false)?, theme)?
+        assert std.sys.Fs.read_text("/repo/nice-shot")? == "original"
+        assert std.sys.Fs.read_text("/cfg/ghostty/themes/nice-shot")? == emit_one(.Ghostty, theme)
+    }
+}
+
+priv fn root_for(pairs: [(str, str)]) -> Option<str> fails { std.Malformed } {
+    provide { std.sys.Env.Fixed(std.sys.EnvMap.from(pairs)?) } { config_root() }
+}
+
+test "config root prefers an absolute XDG_CONFIG_HOME" {
+    assert root_for([("HOME", "/h"), ("XDG_CONFIG_HOME", "/x")])? == .Some("/x")
+    assert root_for([("HOME", "/h"), ("XDG_CONFIG_HOME", "")])? == .Some("/h/.config")
+    assert root_for([("HOME", "/h"), ("XDG_CONFIG_HOME", "rel")])? == .Some("/h/.config")
+    assert root_for([("HOME", "/h")])? == .Some("/h/.config")
+    assert root_for([])?.is_none()
+}

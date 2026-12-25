@@ -25,6 +25,7 @@ impl ThemeAdapter for CssAdapter {
             description: "CSS custom properties for websites and web apps"
             tier: 3
             format: .Css
+            install: .Manual { hint: "import the stylesheet into your site" }
         }
     }
 

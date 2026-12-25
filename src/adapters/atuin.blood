@@ -12,6 +12,7 @@ impl ThemeAdapter for AtuinAdapter {
             description: "Shell history theme"
             tier: 2
             format: .Toml
+            install: .ThemeFile { path: "atuin/themes/nice-shot.toml", hint: "set `name = \"nice-shot\"` under `[theme]` in config.toml" }
         }
     }
 

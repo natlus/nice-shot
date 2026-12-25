@@ -41,6 +41,7 @@ impl ThemeAdapter for BatAdapter {
             description: "TextMate theme, also usable in Sublime Text"
             tier: 2
             format: .Xml
+            install: .ThemeFile { path: "bat/themes/NiceShot.tmTheme", hint: "run `bat cache --build`, then use `--theme=\"NiceShot\"`" }
         }
     }
 

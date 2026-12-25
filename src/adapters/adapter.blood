@@ -24,6 +24,15 @@ pub fn OutputFormat.as_str(f: OutputFormat) -> str {
     }
 }
 
+/// How `nice-shot install` handles an adapter's output.
+@derive(Eq, Show)
+pub enum InstallMethod {
+    /// Write the adapter's single file to `path` under the config root; `hint` says how to activate it.
+    ThemeFile { path: str, hint: str }
+    /// Not installable as a file; `hint` says what to do instead.
+    Manual { hint: str }
+}
+
 /// Static description of an adapter. `id` and `aliases` are the names `--target` accepts.
 @derive(Eq, Show)
 pub struct AdapterInfo {
@@ -34,6 +43,7 @@ pub struct AdapterInfo {
     /// Priority tier from DESIGN.md (1 = daily driver).
     pub tier: u8
     pub format: OutputFormat
+    pub install: InstallMethod
 }
 
 /// Turns a resolved theme into the files one tool needs. Implementations do no I/O.

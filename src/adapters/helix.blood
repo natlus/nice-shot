@@ -32,6 +32,7 @@ impl ThemeAdapter for HelixAdapter {
             description: "Editor theme with syntax, markup, and UI scopes"
             tier: 3
             format: .Toml
+            install: .ThemeFile { path: "helix/themes/nice-shot.toml", hint: "set `theme = \"nice-shot\"` in config.toml" }
         }
     }
 

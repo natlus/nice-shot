@@ -34,6 +34,7 @@ impl ThemeAdapter for ZedAdapter {
             description: "Editor theme family with UI, terminal, and syntax colors"
             tier: 3
             format: .Json
+            install: .ThemeFile { path: "zed/themes/nice-shot.json", hint: "pick `Nice Shot` in the theme selector" }
         }
     }
 

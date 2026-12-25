@@ -67,7 +67,7 @@ Using [Blood](https://blood-lang.org/) (`https://github.com/anomalyco/blood`) fo
 `Theme.build(options)` resolves everything once: palette, semantic tokens, 100–900 tonal scales, and diff tints. Adapters turn that `Theme` into files and do no color math or I/O. Each adapter keeps its tool's own vocabulary (highlight groups, `$hue` references, TextMate scopes); there is deliberately no shared UI/syntax model above the semantic tokens.
 
 **Built-in adapter (Blood):**
-1. Add `src/adapters/<tool>.blood` with a type implementing `ThemeAdapter` (`info()` and `emit(theme)`).
+1. Add `src/adapters/<tool>.blood` with a type implementing `ThemeAdapter` (`info()`, including how `nice-shot install` handles it, and `emit(theme)`).
 2. Register it in `src/adapters/registry.blood`: an `Adapter` variant, an `ADAPTERS` entry (updating the `[Adapter; N]` length), and one arm in each `match`.
 
 `--target`, `nice-shot targets`, and the generic adapter tests pick it up from there.

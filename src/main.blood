@@ -25,6 +25,24 @@ pub enum Cli {
         @cli.Command(short: "o", long: "out", default: ".")
         out: str
     }
+    /// Install theme files into each tool's config directory ($XDG_CONFIG_HOME or ~/.config).
+    Install {
+        /// Accent preset name or hex color (#RRGGBB).
+        @cli.Command(short: "a", long: "accent", default: "öresund")
+        accent: str
+        /// Target id or alias from `nice-shot targets`, or `all` for every tool with a config directory.
+        @cli.Command(short: "t", long: "target", default: "all")
+        target: str
+        /// String color strategy: accent-muted or fg-bright.
+        @cli.Command(short: "s", long: "strings", default: "accent-muted")
+        strings: str
+        /// Disable italic styling on comments.
+        @cli.Command(long: "no-italics")
+        no_italics: bool
+        /// Show the detected tools and a tree of the files, without writing anything.
+        @cli.Command(long: "dry-run")
+        dry_run: bool
+    }
     /// Inspect the resolved palette and WCAG contrast ratios for an accent.
     Inspect {
         /// Accent preset name or hex color (#RRGGBB).
@@ -139,7 +157,17 @@ priv fn theme_from_flags(accent: str, strings: str, no_italics: bool, transparen
     .Some(move theme)
 }
 
-priv fn run_cmd(cmd: Cli) -> u8 needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, ColorError, std.json.Bad } {
+/// Resolve `--target`, reporting an unknown value on stderr.
+priv fn adapters_from_flag(target: str) -> Option<Vec<Adapter>> needs { std.sys.Stdio } {
+    let found = resolve_target(target)
+    if found.is_none() {
+        let ids = std.text.join([a.info().id.clone() for a in ADAPTERS], ", ")
+        std.sys.Stdio.eprintln("error: unknown target '$target' (expected: all, $ids)")
+    }
+    move found
+}
+
+priv fn run_cmd(cmd: Cli, color: bool) -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, ColorError, std.json.Bad } {
     match cmd {
         .Presets => {
             let b = ""
@@ -171,19 +199,32 @@ priv fn run_cmd(cmd: Cli) -> u8 needs { std.sys.Fs, std.sys.Stdio } fails { std.
             std.sys.Stdio.write_out(ThemeExport.from_theme(theme).to_json_text()?)?
             0u8
         }
-        .Generate { accent, target, strings, no_italics, transparent, out } => {
-            let .Some(theme) = theme_from_flags(accent, strings, no_italics, transparent) else { return 2u8 }
-            let .Some(adapters) = resolve_target(target) else {
-                let ids = std.text.join([a.info().id.clone() for a in ADAPTERS], ", ")
-                std.sys.Stdio.eprintln("error: unknown target '$target' (expected: all, $ids)")
+        .Install { accent, target, strings, no_italics, dry_run } => {
+            let .Some(theme) = theme_from_flags(accent, strings, no_italics, false) else { return 2u8 }
+            let .Some(adapters) = adapters_from_flag(target) else { return 2u8 }
+            let .Some(root) = config_root() else {
+                std.sys.Stdio.eprintln("error: cannot find the config directory (set HOME or XDG_CONFIG_HOME)")
                 return 2u8
             }
-            let written = write_generated_files(out, generate_files(adapters, theme))?
+            // A tool named explicitly is always installed; `all` covers only tools in use.
+            let detect = adapters.len() > 1
+            let plan = plan_install(root, adapters, detect)?
+            if !dry_run { apply_install(root, plan, theme)? }
+            std.sys.Stdio.write_out(format_install_report(root, plan, theme, dry_run, color))?
+            0u8
+        }
+        .Generate { accent, target, strings, no_italics, transparent, out } => {
+            let .Some(theme) = theme_from_flags(accent, strings, no_italics, transparent) else { return 2u8 }
+            let .Some(adapters) = adapters_from_flag(target) else { return 2u8 }
+            let files = generate_files(adapters, theme)
+            write_generated_files(out, files)?
             let b = ""
-            push_line(mut b, "Generated ${written.len()} file(s) [accent=${theme.palette.accent_name} (${theme.palette.accent.base.to_hex()}), strings=${theme.options.string_style.as_str()}, italics=${!no_italics}]:")
-            for i in 0..written.len() {
-                push_line(mut b, "  ${written[i]}")
-            }
+            push_line(mut b, format_theme_summary(theme, color))
+            push_line(mut b, "")
+            let entries: Vec<TreeEntry> = [TreeEntry { path: f.path.clone() } for f in files]
+            b.push(format_tree(out, entries, color))
+            push_line(mut b, "")
+            push_line(mut b, "${count_files(files.len())} written")
             std.sys.Stdio.write_out(b)?
             0u8
         }
@@ -191,7 +232,8 @@ priv fn run_cmd(cmd: Cli) -> u8 needs { std.sys.Fs, std.sys.Stdio } fails { std.
 }
 
 pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, ColorError, std.json.Bad } {
+    let color = color_enabled()
     cli.run_as<Cli>("nice-shot", "0.1.0") { cmd =>
-        run_cmd(cmd)?
+        run_cmd(cmd, color)?
     }
 }

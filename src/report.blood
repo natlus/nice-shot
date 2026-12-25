@@ -1,0 +1,61 @@
+namespace nice_shot
+
+priv const BOLD: str = "1"
+priv const DIM: str = "2"
+priv const BLUE: str = "34"
+
+/// Color only on a terminal, honoring `NO_COLOR`. `std.sys.ColorMode` would need the FFI capability.
+priv fn color_enabled() -> bool needs { std.sys.Env, std.sys.Stdio } {
+    std.sys.Stdio.is_tty(1) && std.sys.Env.var_non_empty("NO_COLOR").is_none() && std.sys.Env.var_non_empty("TERM") != .Some("dumb")
+}
+
+/// Wrap `text` in an ANSI style when `color` is on.
+priv fn paint(text: str, style: str, color: bool) -> str {
+    if color { "\u{1b}[${style}m$text\u{1b}[0m" } else { text.clone() }
+}
+
+priv fn count_files(n: u64) -> str {
+    if n == 1 { "1 file" } else { "$n files" }
+}
+
+priv fn format_theme_summary(theme: Theme, color: bool) -> str {
+    let base = theme.palette.accent.base
+    let swatch = if color { "${paint("██", "38;2;${base.r};${base.g};${base.b}", color)} " } else { "" }
+    let italics = if theme.options.italic_comments { "on" } else { "off" }
+    "$swatch${paint("nice-shot", BOLD, color)}  accent ${theme.palette.accent_name} (${base.to_hex()}), strings ${theme.options.string_style.as_str()}, italics $italics"
+}
+
+/// A file in a printed tree. `note` is shown after its name when not empty.
+priv struct TreeEntry {
+    path: str
+    note: str = ""
+}
+
+/// Draw `entries` like `tree` does. Paths sharing a directory must be next to each other.
+priv fn format_tree(root: str, entries: [TreeEntry], color: bool) -> str {
+    let b = ""
+    push_line(mut b, paint(root, BOLD, color))
+    push_tree_level(mut b, entries, 0, "", color)
+    move b
+}
+
+priv fn push_tree_level(mut b: str, entries: [TreeEntry], depth: u64, prefix: str, color: bool) {
+    let i: u64 = 0
+    while i < entries.len() {
+        let parts = entries[i].path.split("/")
+        let name = parts[depth]
+        let end = i + 1
+        while end < entries.len() && entries[end].path.split("/")[depth] == name { end = end + 1 }
+        let last = end == entries.len()
+        let branch = if last { "└── " } else { "├── " }
+        if parts.len() == depth + 1 {
+            let note = if entries[i].note.is_empty() { "" } else { "  ${paint("(${entries[i].note})", DIM, color)}" }
+            push_line(mut b, "$prefix$branch${paint(name, BLUE, color)}$note")
+        } else {
+            push_line(mut b, "$prefix$branch${paint(name, BOLD, color)}")
+            let indent = if last { "    " } else { "│   " }
+            push_tree_level(mut b, entries[i..end], depth + 1, "$prefix$indent", color)
+        }
+        i = end
+    }
+}

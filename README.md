@@ -102,7 +102,16 @@ To map one: `vim.keymap.set("n", "<leader>us", "<cmd>NiceShotToggleStrings<cr>")
 
 ### Other tools
 
-Clone the repo, then copy or symlink the file for your tool. Paths assume the default config directory on macOS and Linux.
+With Blood installed, one command writes the theme for OpenCode, Rex, Atuin, Bat, Ghostty, Zed, and Helix into `$XDG_CONFIG_HOME` (or `~/.config`), and prints what to do for the rest. Tools without a config directory there are skipped unless you name them with `--target`:
+
+```sh
+blood run -- install --accent ice --dry-run  # preview the paths
+blood run -- install --accent ice
+```
+
+It overwrites an existing `nice-shot` theme file; a symlink is replaced by a regular file, so rerun `install` to update it. For Bat, run `bat cache --build` after every install.
+
+Without Blood, clone the repo, then copy or symlink the file for your tool. Paths assume the default config directory on macOS and Linux.
 
 | Tool | Put the file at | Then |
 | --- | --- | --- |
@@ -183,6 +192,10 @@ blood run -- generate --accent sage
 blood run -- generate --accent "#c2a8f5" --target nvim --transparent
 blood run -- generate --strings fg-bright --no-italics --out ./dist
 
+# Install into each tool's config directory
+blood run -- install --accent sage
+blood run -- install --target ghostty --strings fg-bright --no-italics --dry-run
+
 # Run palette contrast property tests and generator tests
 blood test
 ```
@@ -197,6 +210,8 @@ blood test
 | `--no-italics` | `false` | Disable italic styling on comments |
 | `--transparent` | `false` | Enable transparent canvas mode by default in Neovim |
 | `-o, --out <OUT>` | `.` | Output directory root |
+
+`install` takes the same `--accent`, `--target`, `--strings`, and `--no-italics`, plus `--dry-run` to print the paths without writing.
 
 ## What's Left to Do
 
