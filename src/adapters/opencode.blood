@@ -27,6 +27,7 @@ impl ThemeAdapter for OpencodeAdapter {
             description: "Terminal UI theme with full 100-900 tonal scales"
             tier: 1
             format: .Json
+            install: .ThemeFile { path: "opencode/themes/nice-shot.json", hint: "pick `nice-shot` with `/themes`" }
         }
     }
 

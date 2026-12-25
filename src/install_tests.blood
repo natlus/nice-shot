@@ -1,0 +1,57 @@
+namespace nice_shot
+
+test "install writes every themed target and skips the manual ones" {
+    provide { std.sys.MemFs } {
+        let theme = Theme.build(ThemeOptions { accent: "ice" })?
+        for a in ADAPTERS {
+            let report = install_adapter("/cfg", a, theme, false)?
+            match a.info().install {
+                .ThemeFile { path, .. } => {
+                    // One destination, so exactly one file.
+                    assert std.sys.Fs.read_text("/cfg/$path")? == emit_one(a, theme)
+                    assert report.contains("wrote /cfg/$path")
+                }
+                .Manual { .. } => {
+                    assert report.contains("skipped: ")
+                    assert report.contains("generate --target ${a.info().id} --accent \"ice\"")
+                }
+            }
+        }
+    }
+}
+
+test "install dry run touches nothing" {
+    provide { std.sys.MemFs } {
+        let theme = Theme.build(ThemeOptions {})?
+        for a in ADAPTERS {
+            let report = install_adapter("/cfg", a, theme, true)?
+            assert !report.contains("wrote")
+        }
+        assert !std.sys.Fs.exists("/cfg")?
+    }
+}
+
+test "install replaces a symlink and leaves its target alone" {
+    provide { std.sys.MemFs } {
+        std.sys.Fs.make_dir_all("/repo")?
+        std.sys.Fs.make_dir_all("/cfg/ghostty/themes")?
+        std.sys.write_text("/repo/nice-shot", "original")?
+        std.sys.Fs.symlink("/repo/nice-shot", "/cfg/ghostty/themes/nice-shot")?
+        let theme = Theme.build(ThemeOptions {})?
+        let _ = install_adapter("/cfg", .Ghostty, theme, false)?
+        assert std.sys.Fs.read_text("/repo/nice-shot")? == "original"
+        assert std.sys.Fs.read_text("/cfg/ghostty/themes/nice-shot")? == emit_one(.Ghostty, theme)
+    }
+}
+
+priv fn root_for(pairs: [(str, str)]) -> Option<str> fails { std.Malformed } {
+    provide { std.sys.Env.Fixed(std.sys.EnvMap.from(pairs)?) } { config_root() }
+}
+
+test "config root prefers an absolute XDG_CONFIG_HOME" {
+    assert root_for([("HOME", "/h"), ("XDG_CONFIG_HOME", "/x")])? == .Some("/x")
+    assert root_for([("HOME", "/h"), ("XDG_CONFIG_HOME", "")])? == .Some("/h/.config")
+    assert root_for([("HOME", "/h"), ("XDG_CONFIG_HOME", "rel")])? == .Some("/h/.config")
+    assert root_for([("HOME", "/h")])? == .Some("/h/.config")
+    assert root_for([])?.is_none()
+}

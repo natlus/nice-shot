@@ -12,6 +12,7 @@ impl ThemeAdapter for GhosttyAdapter {
             description: "Terminal colors with split and search highlights"
             tier: 3
             format: .Plain
+            install: .ThemeFile { path: "ghostty/themes/nice-shot", hint: "set `theme = nice-shot` in the Ghostty config" }
         }
     }
 

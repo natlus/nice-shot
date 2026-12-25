@@ -17,6 +17,7 @@ impl ThemeAdapter for NvimAdapter {
             description: "Colorscheme with Treesitter, LSP semantic token, and plugin highlights"
             tier: 1
             format: .Lua
+            install: .Manual { hint: "load the repo with your plugin manager" }
         }
     }
 

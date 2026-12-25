@@ -37,6 +37,7 @@ impl ThemeAdapter for RexAdapter {
             description: "Terminal colors"
             tier: 1
             format: .Plain
+            install: .ThemeFile { path: "rex/themes/nice-shot", hint: "select the `nice-shot` theme" }
         }
     }
 

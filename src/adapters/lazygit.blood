@@ -12,6 +12,7 @@ impl ThemeAdapter for LazygitAdapter {
             description: "GUI theme snippet for config.yml"
             tier: 2
             format: .Yaml
+            install: .Manual { hint: "merge into config.yml in the directory `lazygit --print-config-dir` prints" }
         }
     }
 
