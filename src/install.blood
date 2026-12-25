@@ -9,36 +9,101 @@ pub fn config_root() -> Option<str> needs { std.sys.Env } {
     .Some(std.path.join(home, ".config"))
 }
 
-/// Install one adapter's theme under `root` and return the report lines. `dry_run` only reports.
-/// `detect` skips a tool whose config directory (the first segment of its path) does not exist.
-priv fn install_adapter(root: str, a: Adapter, theme: Theme, detect: bool, dry_run: bool) -> str needs { std.sys.Fs } fails { std.sys.IoError } {
-    let info = a.info()
-    let b = ""
-    match info.install {
-        .ThemeFile { path, hint } => {
-            let tool_dir = std.path.join(root, path.split("/")[0])
-            if detect && !std.sys.Fs.exists(tool_dir)? {
-                push_line(mut b, "  ${pad_right(info.id, 10)}skipped: $tool_dir not found (install anyway with --target ${info.id})")
-                return b
-            }
-            let dest = std.path.join(root, path)
-            if !dry_run {
-                for f in a.emit(theme) {
-                    if (try std.path.parent(dest)) is .Ok(dir) {
-                        std.sys.Fs.make_dir_all(dir)?
+/// One theme file to write: `path` is relative to the config root, `note` says what is there now.
+@derive(Eq, Show)
+priv struct PlannedFile {
+    adapter: Adapter
+    path: str
+    hint: str
+    note: str
+}
+
+/// What an install does. A dry run renders the same plan a real install applies.
+priv struct InstallPlan {
+    detect: bool
+    files: Vec<PlannedFile> = []
+    missing: Vec<str> = []
+    manual: Vec<Adapter> = []
+}
+
+/// `detect` leaves out tools whose config directory (the first segment of their path) does not exist.
+priv fn plan_install(root: str, adapters: [Adapter], detect: bool) -> InstallPlan needs { std.sys.Fs } fails { std.sys.IoError } {
+    let plan = InstallPlan { detect }
+    for a in adapters {
+        let info = a.info()
+        match info.install {
+            .ThemeFile { path, hint } => {
+                if detect && !std.sys.Fs.exists(std.path.join(root, path.split("/")[0]))? {
+                    plan.missing.push(info.id.clone())
+                } else {
+                    let dest = std.path.join(root, path)
+                    let note = if !std.sys.Fs.exists(dest)? {
+                        "new"
+                    } else if std.sys.Fs.stat(dest)?.kind == .Symlink {
+                        "replaces symlink"
+                    } else {
+                        "overwrites"
                     }
-                    // Replaces a symlink instead of writing through it into a checkout's extras/.
-                    std.sys.Fs.write_atomic(dest, std.bytes.of_str(f.content))?
+                    plan.files.push(PlannedFile { adapter: a, path: path.clone(), hint: hint.clone(), note })
                 }
             }
-            let verb = if dry_run { "would write" } else { "wrote" }
-            push_line(mut b, "  ${pad_right(info.id, 10)}$verb $dest")
-            push_line(mut b, "            $hint")
+            .Manual { .. } => plan.manual.push(a)
         }
-        .Manual { hint } => {
-            let italics = if theme.options.italic_comments { "" } else { " --no-italics" }
-            push_line(mut b, "  ${pad_right(info.id, 10)}skipped: $hint")
-            push_line(mut b, "            nice-shot generate --target ${info.id} --accent \"${theme.options.accent}\" --strings ${theme.options.string_style.as_str()}$italics")
+    }
+    move plan
+}
+
+priv fn apply_install(root: str, plan: InstallPlan, theme: Theme) needs { std.sys.Fs } fails { std.sys.IoError } {
+    for planned in plan.files {
+        let dest = std.path.join(root, planned.path)
+        for f in planned.adapter.emit(theme) {
+            if (try std.path.parent(dest)) is .Ok(dir) {
+                std.sys.Fs.make_dir_all(dir)?
+            }
+            // Replaces a symlink instead of writing through it into a checkout's extras/.
+            std.sys.Fs.write_atomic(dest, std.bytes.of_str(f.content))?
+        }
+    }
+}
+
+priv fn format_install_report(root: str, plan: InstallPlan, theme: Theme, dry_run: bool, color: bool) -> str {
+    let b = ""
+    push_line(mut b, format_theme_summary(theme, color))
+    push_line(mut b, "")
+    if !plan.files.is_empty() {
+        let ids = std.text.join([f.adapter.info().id.clone() for f in plan.files], ", ")
+        let label = if plan.detect { "Detected" } else { "Selected" }
+        push_line(mut b, "${paint(label, BOLD, color)}   $ids")
+    }
+    if !plan.missing.is_empty() {
+        push_line(mut b, "${paint("Not found", BOLD, color)}  ${std.text.join(plan.missing, ", ")} ${paint("(no config directory; install anyway with --target <id>)", DIM, color)}")
+    }
+    if !plan.files.is_empty() {
+        push_line(mut b, "")
+        let entries: Vec<TreeEntry> = [TreeEntry { path: f.path.clone(), note: f.note.clone() } for f in plan.files]
+        b.push(format_tree(root, entries, color))
+    }
+    push_line(mut b, "")
+    let count = count_files(plan.files.len())
+    push_line(mut b, if dry_run { "$count would be written (dry run, nothing changed)" } else { "$count written" })
+    if !plan.files.is_empty() {
+        push_line(mut b, "")
+        push_line(mut b, paint("To activate", BOLD, color))
+        for f in plan.files {
+            push_line(mut b, "  ${pad_right(f.adapter.info().id, 10)}${f.hint}")
+        }
+    }
+    if !plan.manual.is_empty() {
+        let italics = if theme.options.italic_comments { "" } else { " --no-italics" }
+        push_line(mut b, "")
+        push_line(mut b, paint("Set up by hand", BOLD, color))
+        for a in plan.manual {
+            let info = a.info()
+            if info.install is .Manual { hint } {
+                push_line(mut b, "  ${pad_right(info.id, 10)}$hint")
+                let cmd = "nice-shot generate --target ${info.id} --accent \"${theme.options.accent}\" --strings ${theme.options.string_style.as_str()}$italics"
+                push_line(mut b, "            ${paint(cmd, DIM, color)}")
+            }
         }
     }
     move b

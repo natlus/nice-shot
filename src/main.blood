@@ -39,7 +39,7 @@ pub enum Cli {
         /// Disable italic styling on comments.
         @cli.Command(long: "no-italics")
         no_italics: bool
-        /// Print the target paths without writing anything.
+        /// Show the detected tools and a tree of the files, without writing anything.
         @cli.Command(long: "dry-run")
         dry_run: bool
     }
@@ -167,7 +167,7 @@ priv fn adapters_from_flag(target: str) -> Option<Vec<Adapter>> needs { std.sys.
     move found
 }
 
-priv fn run_cmd(cmd: Cli) -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, ColorError, std.json.Bad } {
+priv fn run_cmd(cmd: Cli, color: bool) -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, ColorError, std.json.Bad } {
     match cmd {
         .Presets => {
             let b = ""
@@ -208,20 +208,23 @@ priv fn run_cmd(cmd: Cli) -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio }
             }
             // A tool named explicitly is always installed; `all` covers only tools in use.
             let detect = adapters.len() > 1
-            for a in adapters {
-                std.sys.Stdio.write_out(install_adapter(root, a, theme, detect, dry_run)?)?
-            }
+            let plan = plan_install(root, adapters, detect)?
+            if !dry_run { apply_install(root, plan, theme)? }
+            std.sys.Stdio.write_out(format_install_report(root, plan, theme, dry_run, color))?
             0u8
         }
         .Generate { accent, target, strings, no_italics, transparent, out } => {
             let .Some(theme) = theme_from_flags(accent, strings, no_italics, transparent) else { return 2u8 }
             let .Some(adapters) = adapters_from_flag(target) else { return 2u8 }
-            let written = write_generated_files(out, generate_files(adapters, theme))?
+            let files = generate_files(adapters, theme)
+            write_generated_files(out, files)?
             let b = ""
-            push_line(mut b, "Generated ${written.len()} file(s) [accent=${theme.palette.accent_name} (${theme.palette.accent.base.to_hex()}), strings=${theme.options.string_style.as_str()}, italics=${!no_italics}]:")
-            for i in 0..written.len() {
-                push_line(mut b, "  ${written[i]}")
-            }
+            push_line(mut b, format_theme_summary(theme, color))
+            push_line(mut b, "")
+            let entries: Vec<TreeEntry> = [TreeEntry { path: f.path.clone() } for f in files]
+            b.push(format_tree(out, entries, color))
+            push_line(mut b, "")
+            push_line(mut b, "${count_files(files.len())} written")
             std.sys.Stdio.write_out(b)?
             0u8
         }
@@ -229,7 +232,8 @@ priv fn run_cmd(cmd: Cli) -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio }
 }
 
 pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, ColorError, std.json.Bad } {
+    let color = color_enabled()
     cli.run_as<Cli>("nice-shot", "0.1.0") { cmd =>
-        run_cmd(cmd)?
+        run_cmd(cmd, color)?
     }
 }
